@@ -1,9 +1,9 @@
 {
-  "name": "mon premier projet",
+  "name": "projet final",
   "version": "0.1.0",
   "description": "",
   "keywords": [],
-  "author": "Marcus Favernay",
+  "author": "Marcus Favernay, Quentin METTIER, Sacha MERLETTI",
   "license": "MIT",
   "type": "module",
   "main": "src/server.ts",
