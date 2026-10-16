@@ -1,0 +1,8 @@
+[
+  {
+    "method": "GET",
+    "path": "/exemple",
+    "name": "exemple_index",
+    "action": "index"
+  }
+]

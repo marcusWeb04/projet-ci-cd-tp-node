@@ -1,20 +1,11 @@
 import http from "node:http";
-import { routePublic } from "./Router/router.ts";
+import closeReasearch from "./Utils/closeResearch.ts";
 import { UserController } from "./Controllers/UserController.ts";
 
 const server = http.createServer((request, response) => {
   const userController = new UserController();
 
-  const route = [
-    {
-      route : "/users",
-      controller: userController.getAll
-    },
-    {
-      route: "/",
-      controller: userController.getOne
-    },
-  ];
+
 
   const url:URL = new URL(request.url ?? '/', `http://${request.headers.host ?? 'localhost'}`);
 
@@ -22,7 +13,7 @@ const server = http.createServer((request, response) => {
     return (response.writeHead(404,{'message': 'pageNotFound'}));
   }
   
-  const res = routePublic(url.pathname,route);
+  // const res = closeReasearch( url.pathname);
 
   if (res === true){
 
