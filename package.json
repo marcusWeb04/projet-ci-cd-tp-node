@@ -8,9 +8,10 @@
   "type": "module",
   "main": "src/server.ts",
   "scripts": {
+    "routes:build": "tsx src/Utils/scanController.ts",
     "dev": "rolldown -c -w",
     "build": "rolldown -c",
-    "start": "node dist/server.js",
+    "start": "tsx dist/server.js",
     "typecheck": "tsc -noEmit"
   },
   "devDependencies": {

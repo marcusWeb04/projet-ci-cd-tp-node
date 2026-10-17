@@ -26,6 +26,7 @@ coverage/
 
 .cache/
 .npm/
+var/
 .eslintcache
 
 # IDE and editor files

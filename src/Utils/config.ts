@@ -1,0 +1,1 @@
+export const FileRoute = './var/cache/routes.json';
