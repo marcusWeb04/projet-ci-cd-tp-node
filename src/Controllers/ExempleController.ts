@@ -1,7 +1,10 @@
 import { Route, Controller } from "../Utils/route.ts";
 
+// @Controller : enregistre cette classe comme contrôleur et range toutes ses routes dans le registre
 @Controller()
 export class ExempleController {
+
+  // @Route : déclare qu'une requête HTTP (méthode + chemin + nom)  doit être traitée par la méthode juste en dessous
   @Route('GET', '/exemple', 'exemple_index')
   async index() {
     return { message: 'ok' };
@@ -27,7 +30,7 @@ export class ExempleController {
     return { message: `l'élément ${params.id} a bien été modifié` };
   }
 
-    @Route('PUT', '/exemple/:id', 'exemple_replace')
+  @Route('PUT', '/exemple/:id', 'exemple_replace')
   async replace(params: { id: string }) {
     return { message: `l'élément ${params.id} a bien été modifié` };
   }

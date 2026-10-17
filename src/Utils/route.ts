@@ -1,8 +1,10 @@
-// src/Utils/route.ts
+// Associe le nom de chaque contrôleur à ses routes
 export const registry: Record<string, any[]> = {};
 
+// Routes en attente, collectées avant que la classe soit décorée (le @)
 let pending: any[] = [];
 
+// Décorateur de méthode : enregistre une route dans "pending"
 export function Route(method: string, path: string, name?: string) {
   return function (value: Function, context: ClassMethodDecoratorContext) {
     pending.push({
@@ -14,9 +16,10 @@ export function Route(method: string, path: string, name?: string) {
   };
 }
 
+// Décorateur de classe : range les routes collectées dans le registre
 export function Controller() {
   return function (value: Function, context: ClassDecoratorContext) {
-    registry[String(context.name)] = pending;   // context.name = "ExempleController"
-    pending = [];                                // on repart à zéro pour la classe suivante
+    registry[String(context.name)] = pending;
+    pending = [];
   };
 }

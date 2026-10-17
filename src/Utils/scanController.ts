@@ -4,7 +4,7 @@ import { FileRoute } from './config.ts';
 
 const Folder = './src/Controllers';
 
-// On supprime notres anciens de routes
+// On supprime notres anciens de routes et on crée a nouveau notre dossier
 if(existsSync(FileRoute)){
   rmSync(FileRoute, { force: true });
 }
