@@ -19,14 +19,12 @@ build/
 coverage/
 
 # Cache
-
 .cache/
 .npm/
 var/
 .eslintcache
 
 # IDE and editor files
-
 .vscode/
 .idea/
 *.swp
