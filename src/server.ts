@@ -1,21 +1,51 @@
-import http from "node:http";
-import router from "./Utils/router.ts";
+  import http from "node:http";
+  import router from "./Utils/router.ts";
 
-const server = http.createServer((request, response) => {
-  const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
-  const method = request.method ?? "GET";
+  const server = http.createServer(async(request, response) => {
+    const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
+    const method = request.method ?? "GET";
 
-  const match = router(url, method);
+    const match = router(url, method);
 
-  if (!match) {
-    response.writeHead(404, { "Content-Type": "application/json" });
-    return response.end(JSON.stringify({ error: "Route introuvable" }));
-  }
+    if (!match) {
+      response.writeHead(404, { "Content-Type": "application/json" });
+      return response.end(JSON.stringify({ error: "Route introuvable" }));
+    }
 
-  response.writeHead(200, { "Content-Type": "application/json" });
-  response.end(JSON.stringify(match));
-});
+    try{
+      //on charge le fichier
+      const module = await import(`./Controllers/${match.controller}.js`);
 
-server.listen(8000, "0.0.0.0", () => {
-  console.log("Server listening on http://localhost:8000");
-});
+      // On récupère la classe par défaut
+      const controller = module.default;
+
+      // on crée l'instance de classe
+      const instance = new controller();
+
+      // nom de la méthode
+      const handler = instance[match.action];
+
+      if (typeof handler !== "function") {
+        response.writeHead(500, { "Content-Type": "application/json" });
+        return response.end(
+          JSON.stringify(
+          { error: `Action "${match.action}" introuvable`, 
+          type: typeof handler,
+          })
+        );
+      }
+
+      // on éxécute notre méthode
+      await handler.call(instance, request,response,match.params);
+    }catch (error){
+      console.error(error);
+      if (!response.headersSent) {
+        response.writeHead(500, { "Content-Type": "application/json" });
+      }
+      response.end(JSON.stringify({ error: "Erreur serveur" }));
+    }
+  });
+
+  server.listen(8000, "0.0.0.0", () => {
+    console.log("Server listening on http://localhost:8000");
+  });

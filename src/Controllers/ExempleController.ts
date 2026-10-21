@@ -1,42 +1,45 @@
-import { Route, Controller } from "../Utils/route.ts";
+import { IncomingMessage,ServerResponse } from "node:http";
 
-// @Controller : enregistre cette classe comme contrôleur et range toutes ses routes dans le registre
-@Controller()
-export class ExempleController {
+export default class ExempleController {
 
-  // @Route : déclare qu'une requête HTTP (méthode + chemin + nom)  doit être traitée par la méthode juste en dessous
-  @Route('GET', '/exemple', 'exemple_index')
-  async index() {
-    return { message: 'ok' };
+  public ping(req: IncomingMessage, res: ServerResponse): void {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Pong");
   }
 
-  @Route('GET', '/exemple/all', 'exemple_all')
-  async all() {
-    return { message: 'tous les éléments ont bien été récupérés' };
+  public index(req: IncomingMessage, res: ServerResponse): void {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end(JSON.stringify({
+      status: "ok",
+      date: new Date().toISOString()
+    }));
   }
 
-  @Route('GET', '/exemple/:id', 'exemple_id')
-  async getId(params: { id: string }) {
-    return { message: `l'élément ${params.id} a bien été récupéré` };
+  public all(req: IncomingMessage, res: ServerResponse) {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end(JSON.stringify({ message: 'tous les éléments ont bien été récupérés' }));
   }
 
-  @Route('POST', '/exemple', 'exemple_add')
-  async add() {
-    return { message: "l'élément a bien été ajouté" };
+  public getId(req: IncomingMessage, res: ServerResponse, params: { id: string }) {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end(JSON.stringify({ message: `l'élément ${params.id} a bien été récupéré` }));
   }
 
-  @Route('PATCH', '/exemple/:id', 'exemple_patch')
-  async patch(params: { id: string }) {
+  public add(req: IncomingMessage, res: ServerResponse) {
+    res.writeHead(202, { "Content-Type": "text/plain" });
+    res.end(JSON.stringify( { message: "l'élément a bien été ajouté" }));
+  }
+
+  public patch(req: IncomingMessage, res: ServerResponse, params: { id: string }) {
     return { message: `l'élément ${params.id} a bien été modifié` };
   }
 
-  @Route('PUT', '/exemple/:id', 'exemple_replace')
-  async replace(params: { id: string }) {
+  public replace(req: IncomingMessage, res: ServerResponse, params: { id: string }) {
     return { message: `l'élément ${params.id} a bien été modifié` };
   }
 
-  @Route('DELETE', '/exemple/:id', 'exemple_delete')
-  async remove(params: { id: string }) {
+  public remove(req: IncomingMessage, res: ServerResponse, params: { id: string }) {
+    res.writeHead(204);
     return { message: `l'élément ${params.id} a bien été supprimé` };
   }
 }

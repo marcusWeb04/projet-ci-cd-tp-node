@@ -4,8 +4,8 @@ import { globSync } from 'node:fs';
 export default defineConfig({
   input: [
     'src/server.ts',
-    'src/Utils/scanController.ts',
     ...globSync('src/Controllers/*.ts'),
+    ...globSync('var/cache/.json'),
   ],
   platform: 'node',
   output: {
