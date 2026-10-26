@@ -1,6 +1,10 @@
-  import http from "node:http";
-  import router from "./Utils/router.ts";
+import http from "node:http";
+import router from "./Utils/router.ts";
+const isDbValid = await testConnection();
 
+if (isDbValid == false) {
+  console.log("Env var not working, please add them / change them");
+} else {
   const server = http.createServer(async(request, response) => {
     const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
     const method = request.method ?? "GET";
@@ -29,7 +33,7 @@
         response.writeHead(500, { "Content-Type": "application/json" });
         return response.end(
           JSON.stringify(
-          { error: `Action "${match.action}" introuvable`, 
+          { error: `Action "${match.action}" introuvable`,
           type: typeof handler,
           })
         );
@@ -37,7 +41,7 @@
 
       // on éxécute notre méthode
       await handler.call(instance, request,response,match.params);
-    }catch (error){
+    } catch (error) {
       console.error(error);
       if (!response.headersSent) {
         response.writeHead(500, { "Content-Type": "application/json" });
@@ -49,3 +53,4 @@
   server.listen(8000, "0.0.0.0", () => {
     console.log("Server listening on http://localhost:8000");
   });
+}

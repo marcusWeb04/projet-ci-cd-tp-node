@@ -1,5 +1,6 @@
 {
-  "name": "projet final",
+  "name": "projet_final",
+  "private": true,
   "version": "0.1.0",
   "description": "",
   "keywords": [],
