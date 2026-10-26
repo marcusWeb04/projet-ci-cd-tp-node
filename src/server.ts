@@ -1,8 +1,10 @@
 import http from "node:http";
 import router from "./Utils/router.ts";
-const isDbValid = await testConnection();
+import { testConnection } from "./Database/connection.ts";
 
-if (isDbValid == false) {
+const isDbValid = await testConnection();
+console.log(isDbValid)
+if (isDbValid == true) {
   console.log("Env var not working, please add them / change them");
 } else {
   const server = http.createServer(async(request, response) => {

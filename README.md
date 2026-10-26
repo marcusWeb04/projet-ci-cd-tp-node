@@ -65,3 +65,15 @@ Chaque route est définie par les propriétés suivantes :
 * `name` : le nom unique de la route.
 * `action` : la méthode du contrôleur exécutée lorsque la route est appelée.
 * `file` : le nom du fichier du contrôleur associé à la route.
+
+
+## Database
+
+### Current state
+The test for database aren't finished, the connection to the database can still be tested, but return type are a mess
+
+### Environement
+To run a test with env var, you have to :
+1. Create an `.env` based on the `.env.example` one
+2. Fill it with your environement variables
+3. Run `tsx` with the flag `--env-file=` pointing on your .env file (e.g: `npx tsx --env-file=.env src/server.ts`)
