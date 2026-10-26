@@ -19,9 +19,14 @@ export async function testConnection(): Promise<boolean> {
   console.log("Database definition succeed");
 
   console.log("Testing database connection :");
-  const isValid = pool.connect((err, _client, release): boolean => {
-    if (err) {
-      console.error('Error connecting to the database', err);
+
+  const connect = async () => {
+    try {
+      await pool.connect();
+      console.log('Connected to the database');
+      return true;
+    } catch (err) {
+      console.log(`Failed to connect to the database: ${err}`);
       switch (err.code) {
         case "ECONNREFUSED":
           console.log("Invalid port");
@@ -45,11 +50,7 @@ export async function testConnection(): Promise<boolean> {
       }
       return false;
     }
-    console.log('Connected to the database');
-    release();
-    return true;
-  });
+  };
 
-  console.log("Check ended")
-  return isValid;
+  return connect();
 }
