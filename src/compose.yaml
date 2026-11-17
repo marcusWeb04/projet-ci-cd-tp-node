@@ -1,0 +1,18 @@
+services:
+ backend:
+  build: .
+  port:
+   - '9000:9000'
+ db:
+  image: postgress:latest
+  environnement:
+    POSTGRES_USER: user
+    POSTGRES_PASSWORD: pass
+    POSTGRES_DB: mydb
+  volumes:
+   -  postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+
+
