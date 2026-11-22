@@ -14,4 +14,5 @@ export default defineConfig({
     preserveModules: true,
     preserveModulesRoot: 'src',
   },
+  external: ['pg', 'pg-native'],
 });
