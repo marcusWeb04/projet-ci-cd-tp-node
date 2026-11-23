@@ -27,7 +27,8 @@ export async function testConnection(): Promise<boolean> {
       return true;
     } catch (err) {
       console.log(`Failed to connect to the database: ${err}`);
-      switch (err.code) {
+      const code = (err as NodeJS.ErrnoException).code;
+      switch (code) {
         case "ECONNREFUSED":
           console.log("Invalid port");
           break;
