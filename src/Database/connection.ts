@@ -3,7 +3,7 @@ const { Pool } = pg
 
 export async function testConnection(): Promise<boolean> {
   console.log("Testing env var definition :");
-  if (!process.env.PGUSER || !process.env.PGPASSWORD || !process.env.PGHOST || !process.env.PGPORT || !process.env.PGDATABASE) {
+  if (!process.env.PGUSER || !process.env.PGPASSWORD || !process.env.DBHOST || !process.env.PGPORT || !process.env.PGDATABASE) {
     console.log("Env variable missing");
     throw 1;
   }
@@ -12,7 +12,7 @@ export async function testConnection(): Promise<boolean> {
   const pool = new Pool({
     user: process.env.PGUSER,
     password: process.env.PGPASSWORD,
-    host: process.env.PGHOST,
+    host: process.env.DBHOST,
     port: Number(process.env.PGPORT),
     database: process.env.PGDATABASE,
   })
