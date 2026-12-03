@@ -1,6 +1,6 @@
 import http from "node:http";
-import router from "./Utils/router.ts";
-import { testConnection } from "./Database/connection.ts";
+import router from "./router/router.ts";
+import { testConnection } from "./database/connection.ts";
 
 // Test database connection
 const isDbValid = await testConnection();

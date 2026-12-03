@@ -1,0 +1,28 @@
+{
+  "name": "@ohrapif/framework",
+  "version": "0.1.0",
+  "description": "HTTP framework for Node.js written in TypeScript",
+  "keywords": [],
+  "author": "Marcus Favernay, Quentin METTIER, Sacha MERLETTI",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./config": "./src/config/index.ts"
+  },
+  "scripts": {
+    "prebuild": "tsc --noEmit",
+    "dev": "rolldown -c -w",
+    "build": "rolldown -c",
+    "typecheck": "tsc -noEmit"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/pg": "^8.23.1"
+  }
+}

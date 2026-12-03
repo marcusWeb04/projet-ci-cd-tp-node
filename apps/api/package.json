@@ -1,0 +1,17 @@
+{
+  "name": "@ohrapif/api",
+  "version": "0.1.0",
+  "description": "API created with our framework",
+  "keywords": [],
+  "author": "Marcus Favernay, Quentin METTIER, Sacha MERLETTI",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ohrapif/framework": "*"
+  }
+}
