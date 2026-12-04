@@ -4,6 +4,8 @@ FROM node:26.13.1-alpine3.23 as development
 WORKDIR /home/node
 
 COPY --chown=node:node package*.json ./
+COPY --chown=node:node apps/api/package.json apps/api/
+COPY --chown=node:node packages/framework/package.json packages/framework/
 RUN npm install
 
 COPY --chown=node:node . .

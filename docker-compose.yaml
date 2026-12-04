@@ -1,6 +1,7 @@
 services:
   node:
     build:
+      context: .
       dockerfile: Dockerfile
       target: development
     ports:
@@ -8,8 +9,9 @@ services:
     tty: true
     stdin_open: true
     volumes:
-      - .:/app                          # live reload of your source
-      - /home/node/node_modules
+      - .:/home/node                    # live reload du code source
+      - /home/node/node_modules         # protège les node_modules de l'image
+      - /home/node/apps/api/node_modules
     env_file:
       - path: .env
         required: true
@@ -36,7 +38,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 10s
 
 volumes:
   postgres_data:
-  pgdata:
