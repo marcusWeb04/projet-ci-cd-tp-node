@@ -1,13 +1,16 @@
-FROM node:26
+FROM node:26.13.1-alpine3.23
 
-WORKDIR /app
+WORKDIR /home/node
 
 COPY package*.json ./
 
-RUN npm install
+RUN npm ci
 
 #copie le reste de notre app dans notre container
 COPY ./ ./
+
+RUN npm run build
+
 
 ENV PORT=9000
 
