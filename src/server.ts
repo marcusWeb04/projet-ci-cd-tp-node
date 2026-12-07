@@ -54,7 +54,9 @@ if (isDbValid == false) {
     }
   });
 
-  server.listen(8000, "0.0.0.0", () => {
-    console.log("Server listening on http://localhost:8000");
+  const port = Number(process.env.PORT ?? 9000);
+
+  server.listen(port, "0.0.0.0", () => {
+    console.log(`Server listening on http://localhost:${port}`);
   });
 }
