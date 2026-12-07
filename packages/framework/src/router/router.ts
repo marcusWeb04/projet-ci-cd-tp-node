@@ -1,4 +1,4 @@
-import { FileRoute } from "./config.ts";
+// import { FileRoute } from "./config.ts";
 import { readFileSync } from "node:fs";
 
 interface RouteInfo {
@@ -9,7 +9,7 @@ interface RouteInfo {
 }
 
 // Liste des routes (contrôleur → routes), c'est ici que l'on déclare nos routes
-export const listRoute: Record<string, RouteInfo[]> = 
+export const listRoute: Record<string, RouteInfo[]> =
 {
   "ExempleController": [
     {
@@ -64,7 +64,7 @@ export const listRoute: Record<string, RouteInfo[]> =
 };
 
 // Trouve le contrôleur, l'action et les paramètres correspondant à une requête.
-export default function router(url: URL, method: string) {
+function router(url: URL, method: string) {
   const pathname = url.pathname;
   // première route dynamique qui correspond (ex: /exemple/:id)
   let dynamique = null;
@@ -98,6 +98,9 @@ export default function router(url: URL, method: string) {
     }
   }
 
-  // On renvoie à la route la plus proche ou null 
+  // On renvoie à la route la plus proche ou null
   return dynamique;
 }
+
+export default router;
+export { router };

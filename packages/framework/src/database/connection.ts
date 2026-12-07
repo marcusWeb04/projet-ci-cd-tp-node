@@ -1,20 +1,14 @@
 import pg from 'pg'
 const { Pool } = pg
-
-export async function testConnection(): Promise<boolean> {
-  console.log("Testing env var definition :");
-  if (!process.env.PGUSER || !process.env.PGPASSWORD || !process.env.PGHOST || !process.env.PGPORT || !process.env.PGDATABASE) {
-    console.log("Env variable missing");
-    throw 1;
-  }
-
+import type { DatabaseConfig } from '../config/types.ts';
+export async function testConnection(databaseConfig: DatabaseConfig): Promise<boolean> {
   console.log("Testing database definition :");
   const pool = new Pool({
-    user: process.env.PGUSER,
-    password: process.env.PGPASSWORD,
-    host: process.env.PGHOST,
-    port: Number(process.env.PGPORT),
-    database: process.env.PGDATABASE,
+    user: databaseConfig.user,
+    password: databaseConfig.password,
+    host: databaseConfig.host,
+    port: databaseConfig.port,
+    database: databaseConfig.database,
   })
   console.log("Database definition succeed");
 
