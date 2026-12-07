@@ -1,32 +1,35 @@
 {
-  "name": "projet final",
+  "name": "ohrapif",
   "version": "0.1.0",
   "description": "creation of a framework in typescript",
   "keywords": [],
   "author": "Marcus Favernay, Quentin METTIER, Sacha MERLETTI",
   "license": "MIT",
+  "private": true,
   "type": "module",
-  "main": "src/server.ts",
+  "workspaces": ["packages/*", "apps/*"],
   "scripts": {
-  "prebuild": "tsc --noEmit",
-  "dev": "rolldown -c -w",
-  "build": "rolldown -c",
-  "start": "node dist/server.js",
-  "typecheck": "tsc --noEmit"
+    "dev": "npm run dev --workspace @ohrapif/api",
+    "start": "npm run start --workspace @ohrapif/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest --coverage"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
     "@types/node": "^26.6.5",
+    "@vitest/coverage-v8": "^5.0.5",
     "rolldown": "^1.2.14",
-    "vitest": "^5.0.5",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
   },
   "dependencies": {
-    "pg": "^8.23.1",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/pg": "^8.23.1",
     "bcryptjs": "^3.0.3",
     "jsonwebtoken": "^9.0.3",
-    "@types/jsonwebtoken": "^9.0.10"
+    "pg": "^8.23.1"
   },
   "allowScripts": {
     "esbuild@0.28.2": true
