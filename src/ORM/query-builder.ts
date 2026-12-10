@@ -1,13 +1,5 @@
-// query-builder.ts — assemble une requête morceau par morceau, puis l'exécute.
-// Indépendant de l'ORM : il ne connaît que des noms de tables et de colonnes.
-// Sécurité (consigne) :
-//  - les VALEURS passent toujours par $1, $2... (jamais dans la chaîne SQL)
-//  - les NOMS (table, colonne) sont validés puis échappés, jamais acceptés tels quels
-//  - les opérateurs viennent d'une liste fermée
-//  - aucune méthode n'accepte de SQL brut : le builder assemble, il n'interprète pas
 import pg from "pg";
 import type { Queryable, Row } from "./driver.ts";
-import { argv0 } from "node:process";
 
 const OPERATORS = ["=", "!=", "<", "<=", ">", ">=", "LIKE", "ILIKE"] as const;
 export type Operator = (typeof OPERATORS)[number];
@@ -17,7 +9,12 @@ export type Query = { sql: string; params: unknown[] };
 const DIRECTIONS = ["asc", "desc"] as const;
 export type Direction = (typeof DIRECTIONS)[number];
 
-type Condition = { column: string; operator: Operator; value: unknown };
+// "IS NULL" / "IS NOT NULL" : fixés par whereNull / whereNotNull, jamais par l'appelant, et sans valeur
+type Condition = {
+  column: string;
+  operator: Operator | "IS NULL" | "IS NOT NULL";
+  value: unknown;
+};
 type Order = { column: string; direction: Direction };
 // type fixé par la méthode appelée (join, leftJoin...), jamais par l'appelant
 type Join = {
@@ -77,6 +74,18 @@ export class QueryBuilder {
       throw new Error(`Not permitted : ${operator}`);
     }
     this.conditions.push({ column, operator, value });
+    return this;
+  }
+
+  // whereNull("deleted_at")  ->  WHERE "deleted_at" IS NULL   (aucun paramètre : il n'y a pas de valeur)
+  whereNull(column: string): this {
+    this.conditions.push({ column, operator: "IS NULL", value: undefined });
+    return this;
+  }
+
+  // whereNotNull("avatar_path")  ->  WHERE "avatar_path" IS NOT NULL
+  whereNotNull(column: string): this {
+    this.conditions.push({ column, operator: "IS NOT NULL", value: undefined });
     return this;
   }
 
@@ -221,6 +230,9 @@ export class QueryBuilder {
     }
     const where = this.conditions
       .map((condition) => {
+        if (condition.operator === "IS NULL" || condition.operator === "IS NOT NULL") {
+          return `${identifier(condition.column)} ${condition.operator}`;
+        }
         params.push(condition.value);
         return `${identifier(condition.column)} ${condition.operator} $${params.length}`;
       })
@@ -273,9 +285,13 @@ export class QueryBuilder {
 
     return { sql, params };
   }
-  // il manque la convertion du type
   async execute(): Promise<Row[]> {
     const { sql, params } = this.toSQL();
     return this.db.query(sql, params);
+  }
+
+  async executeAs<T>(map: (row: Row) => T): Promise<T[]> {
+    const rows = await this.execute();
+    return rows.map((row) => map(row));
   }
 }
