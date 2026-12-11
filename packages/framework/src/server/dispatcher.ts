@@ -1,16 +1,24 @@
 import type http from "node:http";
 import type { Router } from "../router/types.ts";
-import { loadController } from "../controllers/loader.ts";
+
+type ControllerAction = (
+    req: http.IncomingMessage,
+    res: http.ServerResponse,
+    params: Record<string, string>,
+) => unknown;
+
+type ControllerInstance = Record<string, unknown>;
+type ControllerConstructor = new () => ControllerInstance;
 
 export type DispatcherDeps = {
   router: Router;
-  loadController: (name: string) => Promise<unknown>;
+  loadController: (name: string) => Promise<ControllerConstructor>;
 };
 
 export function createDispatcher({ router, loadController }: DispatcherDeps) {
   return async function handle(
-    request: http.IncomingMessage,
-    response: http.ServerResponse,
+      request: http.IncomingMessage,
+      response: http.ServerResponse,
   ) {
     const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
     const method = request.method ?? "GET";
@@ -28,16 +36,15 @@ export function createDispatcher({ router, loadController }: DispatcherDeps) {
       const handler = instance[match.action];
 
       if (typeof handler !== "function") {
+        console.error(`Action "${match.action}" introuvable dans ${match.controller}`);
         response.writeHead(500, { "Content-Type": "application/json" });
-        return response.end(JSON.stringify({
-          error: `Action "${match.action}" introuvable`,
-          type: typeof handler,
-        }));
+        return response.end(JSON.stringify({ error: "Erreur serveur" }));
       }
 
-      await handler.call(instance, request, response, match.params);
+      await (handler as ControllerAction).call(instance, request, response, match.params);
     } catch (error) {
       console.error(error);
+      if (response.writableEnded) return;
       if (!response.headersSent) {
         response.writeHead(500, { "Content-Type": "application/json" });
       }
