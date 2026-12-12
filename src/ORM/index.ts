@@ -3,9 +3,13 @@
 //
 // Volontairement absents :
 //   - PostgresDriver : son query(sql) accepte du SQL brut ; l'exposer permettrait de
-//     contourner le QueryBuilder et ses protections. La connexion sera fournie par data-source.ts ;
+//     contourner le QueryBuilder et ses protections. La connexion passe par DataSource ;
 //   - metadataStorage : registre interne, rempli uniquement par defineEntity() ;
 //   - toEntity / toRow : utilisés en interne par le Repository.
+
+// Se connecter : repositories, QueryBuilder et transactions, sans SQL brut
+export { DataSource } from "./data-source.ts";
+export type { Scope } from "./data-source.ts";
 
 // Construire et exécuter des requêtes SQL sûres
 export { QueryBuilder } from "./query-builder.ts";
