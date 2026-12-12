@@ -7,9 +7,23 @@
 import { describe, expect, it } from "vitest";
 import { QueryBuilder } from "./query-builder.ts";
 import type { Operator, Direction } from "./query-builder.ts";
+import type { Row } from "./driver.ts";
 
 // Faux driver : toSQL() n'a pas besoin de vraie base de données
 const fakeDb = { query: async () => [] };
+
+// Faux driver qui renvoie des lignes et retient la dernière requête reçue,
+// pour tester execute() / executeAs() sans vraie base de données.
+function recordingDb(rows: Row[]) {
+  const calls: { sql: string; params: unknown[] | undefined }[] = [];
+  return {
+    calls,
+    query: async (sql: string, params?: unknown[]) => {
+      calls.push({ sql, params });
+      return rows;
+    },
+  };
+}
 
 describe("QueryBuilder", () => {
   it("construit un SELECT avec des conditions paramétrées", () => {
@@ -184,5 +198,38 @@ describe("QueryBuilder", () => {
     expect(() => new QueryBuilder(fakeDb, "users").delete().toSQL()).toThrow(
       "delete() without where() is not allowed: it would delete every row",
     );
+  });
+
+  // ---------------------------------------------------------------------------
+  // Conditions NULL et exécution
+  // ---------------------------------------------------------------------------
+
+  it("construit un WHERE avec IS NOT NULL sans paramètre", () => {
+    const { sql, params } = new QueryBuilder(fakeDb, "users")
+      .whereNotNull("avatar_path")
+      .where("id", "=", 1)
+      .toSQL();
+
+    expect(sql).toBe('SELECT * FROM "users" WHERE "avatar_path" IS NOT NULL AND "id" = $1');
+    expect(params).toEqual([1]);
+  });
+
+  it("execute envoie le SQL et les params au driver, et renvoie ses lignes", async () => {
+    const db = recordingDb([{ id: 1, email: "a@b.fr" }]);
+
+    const rows = await new QueryBuilder(db, "users").where("id", "=", 1).execute();
+
+    expect(db.calls).toEqual([{ sql: 'SELECT * FROM "users" WHERE "id" = $1', params: [1] }]);
+    expect(rows).toEqual([{ id: 1, email: "a@b.fr" }]);
+  });
+
+  it("executeAs convertit chaque ligne avec la fonction fournie", async () => {
+    const db = recordingDb([{ email: "a@b.fr" }, { email: "c@d.fr" }]);
+
+    const emails = await new QueryBuilder(db, "users")
+      .select("email")
+      .executeAs((row) => String(row.email).toUpperCase());
+
+    expect(emails).toEqual(["A@B.FR", "C@D.FR"]);
   });
 });
