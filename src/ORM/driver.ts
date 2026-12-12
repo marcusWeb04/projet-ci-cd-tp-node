@@ -8,8 +8,11 @@ export interface Queryable {
   query(sql: string, params?: unknown[]): Promise<Row[]>;
 }
 
+// Un driver complet : exécute des requêtes, ouvre des transactions, et se ferme proprement.
+// Le QueryBuilder ne dépend que de Queryable : il marche aussi bien avec le pool qu'avec une transaction.
 export interface Driver extends Queryable {
   // fn reçoit une connexion dédiée : toutes ses requêtes sont dans la même transaction
   transaction<T>(fn: (tx: Queryable) => Promise<T>): Promise<T>;
+  // Ferme toutes les connexions (arrêt de l'application)
   close(): Promise<void>;
 }
