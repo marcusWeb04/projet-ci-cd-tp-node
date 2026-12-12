@@ -18,8 +18,7 @@ export class User {
 defineEntity(User, "users", {
   _id: PrimaryGeneratedColumn(),
   _email: Column({ type: "text", unique: true }),
-  // select: false -> à exclure des SELECT. ATTENTION : le Repository ne l'applique pas encore,
-  // find() / findOne() renvoient toutes les colonnes. Ne jamais renvoyer un User tel quel au client.
+  // select: false -> jamais lu par find() / findOne(), ni renvoyé par save()
   _password: Column({ type: "text", select: false }),
   _displayName: Column({ type: "text" }),
   _role: Column({ type: "text", default: "'user'" }),

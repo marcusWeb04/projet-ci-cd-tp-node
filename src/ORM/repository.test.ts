@@ -12,11 +12,14 @@ class Traveler {
   _id?: number;
   _email?: string;
   _displayName?: string;
+  _password?: string;
 }
 defineEntity(Traveler, "travelers", {
   _id: PrimaryGeneratedColumn(),
   _email: Column({ type: "text" }),
   _displayName: Column({ type: "text" }),
+  // select: false -> ne doit jamais sortir du Repository
+  _password: Column({ type: "text", select: false }),
 });
 const meta = metadataStorage.get(Traveler);
 
@@ -51,6 +54,12 @@ describe("toEntity", () => {
     expect(entity).toEqual(traveler({ _email: "a@b.fr" }));
     expect(entity._id).toBeUndefined();
   });
+
+  it("ne recopie jamais une colonne select: false, même présente dans la ligne", () => {
+    const entity = toEntity(meta, { id: 1, password: "hash" });
+
+    expect(entity._password).toBeUndefined();
+  });
 });
 
 describe("toRow", () => {
@@ -76,7 +85,10 @@ describe("Repository", () => {
 
     const result = await new Repository(db, Traveler).find();
 
-    expect(db.calls).toEqual([{ sql: 'SELECT * FROM "travelers"', params: [] }]);
+    // le mot de passe n'est même pas demandé à la base
+    expect(db.calls).toEqual([
+      { sql: 'SELECT "id", "email", "display_name" FROM "travelers"', params: [] },
+    ]);
     expect(result).toEqual([
       traveler({ _id: 1, _email: "a@b.fr" }),
       traveler({ _id: 2, _email: "c@d.fr" }),
@@ -89,7 +101,10 @@ describe("Repository", () => {
     const result = await new Repository(db, Traveler).findOne(5);
 
     expect(db.calls).toEqual([
-      { sql: 'SELECT * FROM "travelers" WHERE "id" = $1 LIMIT $2', params: [5, 1] },
+      {
+        sql: 'SELECT "id", "email", "display_name" FROM "travelers" WHERE "id" = $1 LIMIT $2',
+        params: [5, 1],
+      },
     ]);
     expect(result).toEqual(traveler({ _id: 5, _email: "a@b.fr" }));
   });
@@ -153,6 +168,29 @@ describe("Repository", () => {
 
     await expect(repository.save(traveler({ _id: 99, _email: "a@b.fr" }))).rejects.toThrow(
       OrmError,
+    );
+  });
+
+  it("save écrit le mot de passe mais ne le renvoie pas", async () => {
+    // RETURNING * renvoie toute la ligne, mot de passe compris
+    const db = fakeDb([{ id: 8, email: "a@b.fr", password: "hash" }]);
+
+    const saved = await new Repository(db, Traveler).save(
+      traveler({ _email: "a@b.fr", _password: "hash" }),
+    );
+
+    expect(db.calls[0]?.params).toEqual(["a@b.fr", "hash"]);
+    expect(saved._password).toBeUndefined();
+  });
+
+  it("save d'une entité lue par findOne ne touche pas au mot de passe", async () => {
+    // findOne ne lit pas le mot de passe : _password reste undefined, donc toRow l'omet du SET
+    const db = fakeDb([{ id: 8, email: "new@b.fr" }]);
+
+    await new Repository(db, Traveler).save(traveler({ _id: 8, _email: "new@b.fr" }));
+
+    expect(db.calls[0]?.sql).toBe(
+      'UPDATE "travelers" SET "id" = $1, "email" = $2 WHERE "id" = $3 RETURNING *',
     );
   });
 });

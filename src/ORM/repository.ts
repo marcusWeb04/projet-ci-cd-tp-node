@@ -9,14 +9,16 @@ import { QueryBuilder } from "./query-builder.ts";
 
 // Ligne SQL -> instance d'entité
 // { id: 1, created_at: "2026-12-06" }  ->  User { _id: 1, _createdAt: "2026-12-06" }
+// Les colonnes marquées select: false (ex. le mot de passe) ne sont JAMAIS recopiées,
+// même si la ligne les contient (cas du RETURNING * d'un INSERT / UPDATE).
 export function toEntity<T>(meta: EntityMetadata<T>, row: Row): T {
   // Une instance vide de la classe (User, Journey...), à remplir colonne par colonne
   const entity = new meta.target();
 
-  // Pour chaque colonne déclarée avec un décorateur : nom SQL (row) -> nom TypeScript (entity).
+  // Pour chaque colonne déclarée : nom SQL (row) -> nom TypeScript (entity).
   // Les colonnes absentes du résultat (ex. un SELECT partiel) sont ignorées.
   for (const column of meta.columns) {
-    if (column.columnName in row) {
+    if (column.select && column.columnName in row) {
       (entity as Row)[column.propertyName] = row[column.columnName];
     }
   }
@@ -59,14 +61,20 @@ export class Repository<T> {
     return new QueryBuilder(this.db, this.meta.tableName);
   }
 
-  // find() -> SELECT * FROM "users" -> User[]
-  async find(): Promise<T[]> {
-    return this.query().executeAs((row) => toEntity(this.meta, row));
+  // Un SELECT limité aux colonnes lisibles : les colonnes select: false ne quittent jamais la base
+  private select(): QueryBuilder {
+    const columns = this.meta.columns.filter((c) => c.select).map((c) => c.columnName);
+    return this.query().select(...columns);
   }
 
-  // findOne(5) -> SELECT * FROM "users" WHERE "id" = $1 LIMIT $2 -> User ou null
+  // find() -> SELECT "id", "email", ... FROM "users" -> User[]
+  async find(): Promise<T[]> {
+    return this.select().executeAs((row) => toEntity(this.meta, row));
+  }
+
+  // findOne(5) -> SELECT "id", "email", ... FROM "users" WHERE "id" = $1 LIMIT $2 -> User ou null
   async findOne(id: unknown): Promise<T | null> {
-    const rows = await this.query()
+    const rows = await this.select()
       .where(this.meta.primaryColumn.columnName, "=", id)
       .limit(1)
       .execute();
