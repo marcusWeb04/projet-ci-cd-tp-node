@@ -8,7 +8,7 @@ const HEADER_NAME = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 const HEADER_VALUE = /^[\t\x20-\x7E\u00A0-\uFFFF]*$/;
 const MIME_TYPE = /^[\w!#$%&^.+`|~-]+\/(\*|[\w!#$%&^.+`|~-]+)$/;
 const ORIGIN = /^https?:\/\/[a-zA-Z0-9._~-]+(:\d{1,5})?$/;
-const VERSION = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const VERSION = /^v[1-9]\d*$/;
 const URL_PATH = /^\/(\S+)?$/;
 
 function fail(path: string, message: string): never {
@@ -112,6 +112,7 @@ function validateUploads(config: FrameworkConfig): void {
     fail("uploads.allowedMimeTypes", "expected a non-empty array of MIME types");
   }
   for (const type of types) {
+    if (type === "*/*") continue;
     if (typeof type !== "string" || !MIME_TYPE.test(type)) {
       fail("uploads.allowedMimeTypes", `"${type}" is not a valid MIME type (expected "type/subtype" or "type/*")`);
     }

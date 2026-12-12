@@ -12,7 +12,14 @@ export function createDispatcher({ router, loadController }: DispatcherDeps) {
     request: http.IncomingMessage,
     response: http.ServerResponse,
   ) {
-    const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
+    let url: URL;
+    try {
+      url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
+    } catch {
+      response.writeHead(400, { "Content-Type": "application/json" });
+      return response.end(JSON.stringify({ error: "Requête invalide" }));
+    }
+
     const method = request.method ?? "GET";
 
     const match = router(url, method);

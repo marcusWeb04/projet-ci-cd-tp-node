@@ -83,7 +83,8 @@ function router(url: URL, method: string) {
       if (!dynamique && route.path.includes(":")) {
         const names: string[] = [];
         // Transforme "/exemple/:id" en regex "/exemple/([^/]+)" et note les noms des paramètres
-        const pattern = route.path.replace(/:(\w+)/g, (_, nom) => {
+        const escaped = route.path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const pattern = escaped.replace(/:(\w+)/g, (_, nom) => {
           names.push(nom);
           return "([^/]+)";
         });
