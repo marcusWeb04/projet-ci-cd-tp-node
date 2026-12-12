@@ -1,9 +1,8 @@
 
 // metadata.ts — le "cerveau" de l'ORM.
-// Les décorateurs ne font qu'enregistrer des infos ici ; tout le reste
-// (query builder, repository, DDL) lit ces métadonnées.
+// defineEntity() (entity.ts) enregistre les infos ici ; le Repository les lit.
 
-// Types SQL qu'une colonne peut avoir (@Column({ type: "text" }))
+// Types SQL qu'une colonne peut avoir (Column({ type: "text" }))
 export type ColumnType =
   | 'serial' | 'integer' | 'bigint' | 'numeric'
   | 'text' | 'varchar' | 'boolean'
@@ -21,7 +20,7 @@ export interface ColumnMetadata {
   select: boolean;        // false = exclu des SELECT par défaut (ex: mot de passe)
 }
 
-// Tout ce que l'ORM sait d'UNE entité (une classe décorée avec @Entity)
+// Tout ce que l'ORM sait d'UNE entité (une classe déclarée avec defineEntity)
 export interface EntityMetadata<T = unknown> {
   target: EntityClass<T>;          // la classe elle-même, pour faire `new target()`
   tableName: string;
@@ -47,33 +46,15 @@ export function toSnakeCase(name: string): string {
 
 // Le registre central : une seule instance, exportée en bas du fichier (metadataStorage)
 class MetadataStorage {
-  // Les décorateurs de propriété s'exécutent AVANT @Entity :
-  // on stocke donc les colonnes par prototype en attendant la classe.
-  private readonly columnsByPrototype = new WeakMap<object, ColumnMetadata[]>();
-  // Le résultat final : classe -> ses métadonnées complètes
+  // classe -> ses métadonnées complètes
   private readonly entities = new Map<Function, EntityMetadata<any>>();
 
-  // Appelé par @Column / @PrimaryGeneratedColumn : ajoute la colonne à la liste en attente
-  addColumn(metadata: DecoratorMetadataObject, column: ColumnMetadata): void {
-    const list = this.columnsByPrototype.get(metadata) ?? [];
-    list.push(column);
-    this.columnsByPrototype.set(metadata, list);
-  }
-
-  // Appelé par @Entity, une fois tous les champs décorés : assemble l'entité complète
-  addEntity(target: EntityClass, tableName: string, metadata: DecoratorMetadataObject ): void {
-    // Héritage : on remonte la chaîne des métadonnées (classe parente d'abord),
-    // pour récupérer aussi les colonnes déclarées dans une classe mère.
-    const chain: object[] = [];
-    for (let p = metadata as object; p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
-      chain.unshift(p);
-    }
-    const columns = chain.flatMap((p) => this.columnsByPrototype.get(p) ?? []);
-
+  // Appelé par defineEntity() : vérifie puis enregistre l'entité
+  addEntity(target: EntityClass, tableName: string, columns: ColumnMetadata[]): void {
     // Une entité sans clé primaire (ou avec deux) ne pourrait pas être retrouvée par son id
     const primaries = columns.filter((c) => c.primary);
     if (primaries.length !== 1) {
-      throw new OrmError(`@Entity ${target.name} : exactement 1 colonne primaire attendue, ${primaries.length} trouvée(s)`);
+      throw new OrmError(`defineEntity ${target.name} : exactement 1 colonne primaire attendue, ${primaries.length} trouvée(s)`);
     }
 
     // Index nom TypeScript -> colonne, pour que findColumn soit instantané
@@ -91,10 +72,10 @@ class MetadataStorage {
     });
   }
 
-  // Lu par le Repository : les métadonnées d'une classe, ou une erreur si elle n'est pas décorée
+  // Lu par le Repository : les métadonnées d'une classe, ou une erreur si elle n'a pas été déclarée
   get<T>(target: EntityClass<T>): EntityMetadata<T> {
     const metadata = this.entities.get(target);
-    if (!metadata) throw new OrmError(`${target.name} n'est pas une entité (oubli de @Entity ?)`);
+    if (!metadata) throw new OrmError(`${target.name} n'est pas une entité (oubli de defineEntity ?)`);
     return metadata as EntityMetadata<T>;
   }
 }
