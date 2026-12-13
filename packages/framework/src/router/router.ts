@@ -1,106 +1,74 @@
-// import { FileRoute } from "./config.ts";
-import { readFileSync } from "node:fs";
+import type { RouteInfo } from "./types.ts";
 
-interface RouteInfo {
-  method: string;
-  path: string;
-  name?: string;
-  action: string;
+const listRoute: Record<string, RouteInfo[]> = {};
+
+function addRoute(controller: string, info: RouteInfo): void {
+  (listRoute[controller] ??= []).push(info);
 }
 
-// Liste des routes (contrôleur → routes), c'est ici que l'on déclare nos routes
-export const listRoute: Record<string, RouteInfo[]> =
-{
-  "ExempleController": [
-    {
-      "method": "GET",
-      "path": "/exemple/ping",
-      "name": "exemple_ping",
-      "action": "ping",
-    },
-    {
-      "method": "GET",
-      "path": "/exemple",
-      "name": "exemple_index",
-      "action": "index",
-    },
-    {
-      "method": "GET",
-      "path": "/exemple/all",
-      "name": "exemple_all",
-      "action": "all",
-    },
-    {
-      "method": "GET",
-      "path": "/exemple/:id",
-      "name": "exemple_id",
-      "action": "getId",
-    },
-    {
-      "method": "POST",
-      "path": "/exemple",
-      "name": "exemple_add",
-      "action": "add",
-    },
-    {
-      "method": "PATCH",
-      "path": "/exemple/:id",
-      "name": "exemple_patch",
-      "action": "patch",
-    },
-    {
-      "method": "PUT",
-      "path": "/exemple/:id",
-      "name": "exemple_replace",
-      "action": "replace",
-    },
-    {
-      "method": "DELETE",
-      "path": "/exemple/:id",
-      "name": "exemple_delete",
-      "action": "remove",
-    }
-  ]
+function clearRoutes(): void {
+  for (const key of Object.keys(listRoute)) delete listRoute[key];
+}
+
+type RouteResult = {
+  controller: string;
+  action: string;
+  params: Record<string, string>;
 };
 
-// Trouve le contrôleur, l'action et les paramètres correspondant à une requête.
-function router(url: URL, method: string) {
+function router(url: URL, method: string): RouteResult | null {
   const pathname = url.pathname;
-  // première route dynamique qui correspond (ex: /exemple/:id)
-  let dynamique = null;
 
   for (const [controller, routes] of Object.entries(listRoute)) {
     for (const route of routes) {
-      // On ignore les routes dont la méthode HTTP ne correspond pas
       if (route.method !== method) continue;
-
-      // 1. correspondance exacte : prioritaire
-      if (route.path === pathname) {
+      if (!hasParams(route.path) && route.path === pathname) {
         return { controller, action: route.action, params: {} };
-      }
-
-      // 2. correspondance dynamique (/exemple/:id), mémorisée pour plus tard
-      if (!dynamique && route.path.includes(":")) {
-        const names: string[] = [];
-        // Transforme "/exemple/:id" en regex "/exemple/([^/]+)" et note les noms des paramètres
-        const pattern = route.path.replace(/:(\w+)/g, (_, nom) => {
-          names.push(nom);
-          return "([^/]+)";
-        });
-        const match = new RegExp(`^${pattern}$`).exec(pathname);
-
-        if (match) {
-          // Associe chaque nom à la valeur trouvée dans l'URL : { id: "42" }
-          const params = Object.fromEntries(names.map((nom, i) => [nom, match[i + 1]]));
-          dynamique = { controller, action: route.action, params };
-        }
       }
     }
   }
 
-  // On renvoie à la route la plus proche ou null
-  return dynamique;
+  for (const [controller, routes] of Object.entries(listRoute)) {
+    for (const route of routes) {
+      if (route.method !== method) continue;
+      if (!hasParams(route.path)) continue;
+
+      const compiled = compilePattern(route.path);
+      const match = compiled.regex.exec(pathname);
+      if (match) {
+        const params = Object.fromEntries(
+          compiled.names.map((name, i) => [name, match[i + 1] ?? ""])
+        );
+        return { controller, action: route.action, params };
+      }
+    }
+  }
+
+  return null;
+}
+
+function hasParams(path: string): boolean {
+  return path.includes("{");
+}
+
+function compilePattern(path: string): { regex: RegExp; names: string[] } {
+  const names: string[] = [];
+  const segments = path.split(/(\{[^}]+\})/g);
+
+  let pattern = "";
+  for (const seg of segments) {
+    const paramMatch = /^\{(\w+)(\+)?\}$/.exec(seg);
+    if (paramMatch) {
+      const [, name, tail] = paramMatch;
+      names.push(name);
+      pattern += tail === "+" ? "(.+)" : "([^/]+)";
+    } else {
+      pattern += seg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+  }
+
+  return { regex: new RegExp(`^${pattern}$`), names };
 }
 
 export default router;
-export { router };
+export { router, listRoute, addRoute, clearRoutes };
