@@ -1,11 +1,4 @@
-import { existsSync } from "node:fs";
 import { defineConfig } from "@ohrapif/framework/config";
-import { loadEnvFile } from 'node:process';
-
-// Dans Docker, les variables viennent de env_file: ; en local, on charge .env s'il existe
-if (existsSync(".env")) {
-  loadEnvFile(".env");
-}
 
 export const appConfig = defineConfig({
   server: { host: process.env.HOST ?? "0.0.0.0", port: Number(process.env.PORT ?? 8000) },
