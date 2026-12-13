@@ -10,10 +10,10 @@
 //     _email: Column({ type: "text", unique: true }),
 //   });
 //
-// Pourquoi pas des décorateurs (@Entity, @Column) ? Les outils imposés par le sujet
-// (rolldown pour le build, vitest pour les tests) ne savent pas compiler la syntaxe `@`
-// des décorateurs standard : l'application planterait en production. De simples appels
+// Ce fichier à été ajouté car les décorateur @ de @Entity plante en pendant les test vitest et avec le build de prodution, les traducteurs de comprenne pas les @
+// De simples appels
 // de fonctions marchent partout.
+
 import {
   metadataStorage,
   toSnakeCase,
