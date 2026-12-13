@@ -18,5 +18,9 @@ export const appConfig = defineConfig({
       name: "ExempleController",
       load: () => import("./Controllers/ExempleController.ts"),
     },
+    {
+      name: "UserController",
+      load: () => import("./Controllers/UserController.ts"),
+    },
   ],
 });
