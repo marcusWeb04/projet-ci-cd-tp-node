@@ -8,3 +8,5 @@ export type {
   JwtConfig, PasswordConfig, PartialDeep, RateLimitConfig,
   SecurityHeadersConfig, ServerConfig, UploadsConfig,
 } from "./config/index.ts";
+export { Scope, OrmError, DataSource, QueryBuilder, Column, defineEntity, PrimaryGeneratedColumn, Repository } from "./orm/index.ts";
+export type { Direction, Operator, Query, ColumnDefinition, ColumnType, EntityClass, Queryable, Row } from "./orm/index.ts";
