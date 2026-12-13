@@ -10,5 +10,5 @@
     "isolatedModules": true,
     "types": ["node"],
   },
-  "include": ["src/**/*.ts", "rolldown.config.ts"]
+  "include": ["src/**/*.ts", "rolldown.config.ts", "test/orm/repository.test.ts"]
 }

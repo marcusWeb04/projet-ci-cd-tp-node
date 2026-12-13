@@ -9,8 +9,8 @@ services:
     tty: true
     stdin_open: true
     volumes:
-      - .:/home/node # live reload du code source
-      - /home/node/node_modules # protège les node_modules de l'image
+      - .:/home/node                    # live reload du code source
+      - /home/node/node_modules         # protège les node_modules de l'image
       - /home/node/apps/api/node_modules
     env_file:
       - path: .env

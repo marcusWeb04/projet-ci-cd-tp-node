@@ -1,19 +1,20 @@
 {
-  "name": "projet final",
+  "name": "ohrapif",
   "version": "0.1.0",
   "description": "creation of a framework in typescript",
   "keywords": [],
   "author": "Marcus Favernay, Quentin METTIER, Sacha MERLETTI",
   "license": "MIT",
+  "private": true,
   "type": "module",
-  "main": "src/server.ts",
+  "workspaces": ["packages/*", "apps/*"],
   "scripts": {
-    "prebuild": "tsc --noEmit",
-    "dev": "rolldown -c -w",
-    "build": "rolldown -c",
-    "start": "tsx dist/server.js",
-    "typecheck": "tsc -noEmit",
-    "test": "vitest run"
+    "dev": "npm run dev --workspace @ohrapif/api",
+    "start": "npm run start --workspace @ohrapif/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest --coverage"
   },
   "devDependencies": {
     "@types/node": "^26.6.5",

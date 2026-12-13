@@ -1,0 +1,15 @@
+import { IncomingMessage, ServerResponse } from "node:http";
+
+export interface AuthContext { userId: string; role: string; }
+
+export interface Context {
+  req: IncomingMessage;
+  res: ServerResponse;
+  params: Record<string, string>;
+  query: URLSearchParams;
+  body?: unknown;
+  auth?: AuthContext;
+  respond(status: number, body?: unknown, headers?: Record<string, string>): void;
+}
+
+export type Middleware = (ctx: Context, next: () => Promise<void>) => Promise<void>;
