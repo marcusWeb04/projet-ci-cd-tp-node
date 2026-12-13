@@ -1,5 +1,5 @@
 import type { Website } from './Website.ts';
-import { addToList, removeFromList } from '../Utils/listHandler.ts';
+import {addToList, removeFromList} from '../../../../packages/framework/src/utils/listHandler.ts'
 
 export class Review {
     private _id: number | null;

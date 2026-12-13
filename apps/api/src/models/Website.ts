@@ -1,5 +1,5 @@
 import type { Article } from './Article.ts';
-import { addToList, removeFromList } from '../Utils/listHandler.ts';
+import {addToList, removeFromList} from '../../../../packages/framework/src/utils/listHandler.ts'
 
 export class Website {
     private _id: number | null;
