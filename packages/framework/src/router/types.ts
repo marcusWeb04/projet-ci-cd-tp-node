@@ -5,3 +5,10 @@ export type RouteMatch = {
 };
 
 export type Router = (url: URL, method: string) => RouteMatch | null;
+
+export type RouteInfo = {
+  method: string;
+  path: string;
+  name?: string;
+  action: string;
+}
