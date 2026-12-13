@@ -43,9 +43,11 @@ export function createDispatcher({ router, loadController }: DispatcherDeps) {
       const handler = instance[match.action];
 
       if (typeof handler !== "function") {
-        console.error(`Action "${match.action}" introuvable dans ${match.controller}`);
         response.writeHead(500, { "Content-Type": "application/json" });
-        return response.end(JSON.stringify({ error: "Erreur serveur" }));
+        return response.end(JSON.stringify({
+          error: `Action "${match.action}" introuvable`,
+          type: typeof handler,
+        }));
       }
 
       await (handler as ControllerAction).call(instance, request, response, match.params);

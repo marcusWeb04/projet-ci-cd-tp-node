@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addToList, removeFromList } from "../../packages/framework/src/router/listHandler.ts";
+import { addToList, removeFromList } from "../../packages/framework/src/utils/listHandler.ts";
 
 describe("addToList", () => {
   it("appends values that are not present, returning a new list", () => {

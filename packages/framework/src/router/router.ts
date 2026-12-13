@@ -1,44 +1,74 @@
-import {listRoute} from "@ohrapif/api/src/routes.ts";
+import type { RouteInfo } from "./types.ts";
 
-// Trouve le contrôleur, l'action et les paramètres correspondant à une requête.
-function router(url: URL, method: string) {
+const listRoute: Record<string, RouteInfo[]> = {};
+
+function addRoute(controller: string, info: RouteInfo): void {
+  (listRoute[controller] ??= []).push(info);
+}
+
+function clearRoutes(): void {
+  for (const key of Object.keys(listRoute)) delete listRoute[key];
+}
+
+type RouteResult = {
+  controller: string;
+  action: string;
+  params: Record<string, string>;
+};
+
+function router(url: URL, method: string): RouteResult | null {
   const pathname = url.pathname;
-  // première route dynamique qui correspond (ex: /exemple/:id)
-  let dynamique = null;
 
   for (const [controller, routes] of Object.entries(listRoute)) {
     for (const route of routes) {
-      // On ignore les routes dont la méthode HTTP ne correspond pas
       if (route.method !== method) continue;
-
-      // 1. correspondance exacte : prioritaire
-      if (route.path === pathname) {
+      if (!hasParams(route.path) && route.path === pathname) {
         return { controller, action: route.action, params: {} };
-      }
-
-      // 2. correspondance dynamique (/exemple/:id), mémorisée pour plus tard
-      if (!dynamique && route.path.includes(":")) {
-        const names: string[] = [];
-        // Transforme "/exemple/:id" en regex "/exemple/([^/]+)" et note les noms des paramètres
-        const escaped = route.path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const pattern = escaped.replace(/:(\w+)/g, (_, nom) => {
-          names.push(nom);
-          return "([^/]+)";
-        });
-        const match = new RegExp(`^${pattern}$`).exec(pathname);
-
-        if (match) {
-          // Associe chaque nom à la valeur trouvée dans l'URL : { id: "42" }
-          const params = Object.fromEntries(names.map((nom, i) => [nom, match[i + 1]]));
-          dynamique = { controller, action: route.action, params };
-        }
       }
     }
   }
 
-  // On renvoie à la route la plus proche ou null
-  return dynamique;
+  for (const [controller, routes] of Object.entries(listRoute)) {
+    for (const route of routes) {
+      if (route.method !== method) continue;
+      if (!hasParams(route.path)) continue;
+
+      const compiled = compilePattern(route.path);
+      const match = compiled.regex.exec(pathname);
+      if (match) {
+        const params = Object.fromEntries(
+          compiled.names.map((name, i) => [name, match[i + 1] ?? ""])
+        );
+        return { controller, action: route.action, params };
+      }
+    }
+  }
+
+  return null;
+}
+
+function hasParams(path: string): boolean {
+  return path.includes("{");
+}
+
+function compilePattern(path: string): { regex: RegExp; names: string[] } {
+  const names: string[] = [];
+  const segments = path.split(/(\{[^}]+\})/g);
+
+  let pattern = "";
+  for (const seg of segments) {
+    const paramMatch = /^\{(\w+)(\+)?\}$/.exec(seg);
+    if (paramMatch) {
+      const [, name, tail] = paramMatch;
+      names.push(name);
+      pattern += tail === "+" ? "(.+)" : "([^/]+)";
+    } else {
+      pattern += seg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+  }
+
+  return { regex: new RegExp(`^${pattern}$`), names };
 }
 
 export default router;
-export { router };
+export { router, listRoute, addRoute, clearRoutes };

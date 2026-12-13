@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as routerModule from "../../packages/framework/src/router/index.ts";
-import { addToList, removeFromList } from "../../packages/framework/src/router/listHandler.ts";
+import { addToList, removeFromList } from "../../packages/framework/src/utils/listHandler.ts";
 import { listRoute, router } from "../../packages/framework/src/router/router.ts";
 
 describe("router barrel", () => {

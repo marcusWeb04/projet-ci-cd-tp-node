@@ -7,6 +7,7 @@ import type { FrameworkConfig } from "../packages/framework/src/config/types.ts"
 
 const mocks = vi.hoisted(() => ({
   createServer: vi.fn(),
+  testConnection: vi.fn(),
 }));
 
 vi.mock("node:http", async (importOriginal) => {
@@ -18,9 +19,11 @@ vi.mock("node:http", async (importOriginal) => {
   };
 });
 
-vi.mock("../packages/framework/src/database/connection.ts", { spy: true });
+vi.mock("../packages/framework/src/database/connection.ts", () => ({
+  testConnection: mocks.testConnection,
+}));
 
-const SECRET = "s".repeat(64);
+const SECRET = "sssszzzz11112222----sssszzzz11112222----";
 
 const validConfig = (): FrameworkConfig =>
   defineConfig({ auth: { jwt: { secret: SECRET } }, server: { host: "127.0.0.1", port: 4321 } });
@@ -129,7 +132,7 @@ describe("Kernel", () => {
     mocks.testConnection.mockResolvedValue(true);
     const server = makeFakeServer();
     server.listen.mockImplementation(() => {
-      const [event, onError] = server.once.mock.calls[0] as unknown as [string, (err: Error) => void];
+      const [_event, onError] = server.once.mock.calls[0] as unknown as [string, (err: Error) => void];
       onError(new Error("listen EADDRINUSE 127.0.0.1:4321"));
     });
     mocks.createServer.mockImplementation(() => server);

@@ -1,5 +1,6 @@
 export { createKernel, Kernel } from "./kernel.js";
 export type { Router, RouteMatch } from "./router/types.js";
+export { router, listRoute, addRoute, clearRoutes } from "./router/router.ts";
 export { DEFAULT_CONFIG, ConfigError, defineConfig, buildConnectionString } from "./config/index.ts";
 export type {
   ApiConfig, AuthConfig, CorsConfig, DatabaseConfig, FrameworkConfig,

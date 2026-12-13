@@ -1,11 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { listRoute, router } from "../../packages/framework/src/router/router.ts";
+import { addRoute, clearRoutes, listRoute, router } from "../../packages/framework/src/router/router.ts";
+import { RouteInfo } from "../../packages/framework/src/router/types.ts";
 
-const PRISTINE = structuredClone(listRoute);
+function buildRoutes(): Record<string, RouteInfo[]> {
+  clearRoutes();
+  addRoute("ExempleController", { method: "GET",    path: "/exemple/ping",  name: "exemple_ping",    action: "ping" });
+  addRoute("ExempleController", { method: "GET",    path: "/exemple",       name: "exemple_index",   action: "index" });
+  addRoute("ExempleController", { method: "GET",    path: "/exemple/all",   name: "exemple_all",     action: "all" });
+  addRoute("ExempleController", { method: "GET",    path: "/exemple/{id}",  name: "exemple_id",      action: "getId" });
+  addRoute("ExempleController", { method: "POST",   path: "/exemple",       name: "exemple_add",     action: "add" });
+  addRoute("ExempleController", { method: "PATCH",  path: "/exemple/{id}",  name: "exemple_patch",   action: "patch" });
+  addRoute("ExempleController", { method: "PUT",    path: "/exemple/{id}",  name: "exemple_replace", action: "replace" });
+  addRoute("ExempleController", { method: "DELETE", path: "/exemple/{id}",  name: "exemple_delete",  action: "remove" });
+  const snapshot = structuredClone(listRoute);
+  clearRoutes();
+  return snapshot;
+}
+
+const ROUTE_LISTE = buildRoutes();
 
 function resetRoutes(): void {
   for (const key of Object.keys(listRoute)) delete listRoute[key];
-  Object.assign(listRoute, structuredClone(PRISTINE));
+  Object.assign(listRoute, structuredClone(ROUTE_LISTE));
 }
 
 function route(controller: string, method: string, path: string, action: string): void {
@@ -29,7 +45,6 @@ describe("router", () => {
   });
 
   it("prioritizes the static route over the dynamic one", () => {
-    // /exemple/ping matches both the static "/exemple/ping" and "/exemple/:id"
     expect(router(request("/exemple/ping"), "GET")).toEqual({
       controller: "ExempleController",
       action: "ping",
@@ -78,8 +93,8 @@ describe("router", () => {
   });
 
   it("compiles multi-param routes and skips later dynamics once one matched", () => {
-    route("TestController", "GET", "/t/:id", "one");
-    route("TestController", "GET", "/t/:id/:sub", "two");
+    route("TestController", "GET", "/t/{id}", "one");
+    route("TestController", "GET", "/t/{id}/{sub}", "two");
 
     expect(router(request("/t/1"), "GET")).toEqual({
       controller: "TestController",
@@ -94,14 +109,14 @@ describe("router", () => {
   });
 
   it("keeps declaration order among competing dynamic routes", () => {
-    route("TestController", "GET", "/t/:a", "first");
-    route("TestController", "GET", "/t/:b", "second");
+    route("TestController", "GET", "/t/{a}", "first");
+    route("TestController", "GET", "/t/{b}", "second");
 
     expect(router(request("/t/9"), "GET")?.action).toBe("first");
   });
 
   it("does not treat dots in the path as regex wildcards (requires the escaping patch)", () => {
-    route("TestController", "GET", "/t/v1.2/:id", "versioned");
+    route("TestController", "GET", "/t/v1.2/{id}", "versioned");
 
     expect(router(request("/t/v1.2/3"), "GET")).toEqual({
       controller: "TestController",
