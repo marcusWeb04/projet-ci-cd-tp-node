@@ -9,6 +9,7 @@ export interface Context {
   query: URLSearchParams;
   body?: unknown;
   auth?: AuthContext;
+  routeName?: string;
   respond(status: number, body?: unknown, headers?: Record<string, string>): void;
 }
 
