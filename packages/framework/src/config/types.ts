@@ -1,3 +1,4 @@
+import type { ControllerEntry } from "../controllers/loader.ts";
 // host : nom d'hote du service d'écoute
 // port : pour du service d'écoute
 export interface ServerConfig {
@@ -92,11 +93,15 @@ export interface FrameworkConfig {
   securityHeaders: SecurityHeadersConfig;
   rateLimit: RateLimitConfig;
   api: ApiConfig;
+  controllers: ControllerEntry[];   // nouveau
 }
 
 // rend les champs optionnels pour permettre une modification de l'utilisateur
-export type PartialDeep<T> = T extends (infer U)[]
-  ? PartialDeep<U>[]
-  : T extends object
-    ? { [K in keyof T]?: PartialDeep<T[K]> }
-    : T;
+// rend les champs optionnels pour permettre une modification de l'utilisateur
+export type PartialDeep<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? { [K in keyof T]?: PartialDeep<T[K]> }
+      : T;

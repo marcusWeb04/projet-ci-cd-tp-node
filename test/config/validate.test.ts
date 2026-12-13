@@ -213,7 +213,7 @@ describe("validateConfig", () => {
 
     it("rejects a non-string origin", () => {
       const config = validConfig();
-      config.cors.allowedOrigins = [42];
+      config.cors.allowedOrigins = ["42"];
       expectConfigError(config, "cors.allowedOrigins", '"42" is not a valid origin (expected scheme://host[:port], no path)');
     });
 
@@ -299,7 +299,7 @@ describe("validateConfig", () => {
 
     it("rejects a non-string MIME type", () => {
       const config = validConfig();
-      config.uploads.allowedMimeTypes = [42];
+      config.uploads.allowedMimeTypes = ["42"];
       expectConfigError(config, "uploads.allowedMimeTypes", '"42" is not a valid MIME type (expected "type/subtype" or "type/*")');
     });
 

@@ -47,4 +47,5 @@ export const DEFAULT_CONFIG: Readonly<FrameworkConfig> = Object.freeze({
   rateLimit: { enabled: true, maxRequests: 100, windowSeconds: 60 },
 
   api: { version: "v1", basePath: "/api" },
+  controllers: [],
 });
