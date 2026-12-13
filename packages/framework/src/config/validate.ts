@@ -48,6 +48,7 @@ export function validateConfig(config: FrameworkConfig): void {
   validateSecurityHeaders(config);
   validateRateLimit(config);
   validateApi(config);
+  validateControllers(config);
   warnAboutRiskySettings(config);
 }
 
@@ -146,6 +147,27 @@ function validateApi(config: FrameworkConfig): void {
   if (!URL_PATH.test(basePath) || (basePath.length > 1 && basePath.endsWith("/"))) {
     fail("api.basePath", 'expected an absolute path like "/api", without a trailing slash');
   }
+}
+
+// verifie la liste des contrôleurs fournie par l'application
+function validateControllers(config: FrameworkConfig): void {
+  const controllers = config.controllers;
+  if (!Array.isArray(controllers)) {
+    fail("controllers", "expected an array");
+  }
+
+  const names = new Set<string>();
+  controllers.forEach((entry, index) => {
+    const path = `controllers[${index}]`;
+    const name = requireNonEmptyString(`${path}.name`, entry?.name);
+    if (typeof entry.load !== "function") {
+      fail(`${path}.load`, "expected a function");
+    }
+    if (names.has(name)) {
+      fail(`${path}.name`, `duplicate controller name "${name}"`);
+    }
+    names.add(name);
+  });
 }
 
 function warnAboutRiskySettings(config: FrameworkConfig): void {
