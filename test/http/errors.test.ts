@@ -39,7 +39,7 @@ describe("ValidationError", () => {
 
   it("maps field errors into details keyed by field", () => {
     const error = new ValidationError(errors);
-    expect(error.status).toBe(400);
+    expect(error.status).toBe(422);
     expect(error.message).toBe("Validation failed");
     expect(error.details).toEqual({ email: ["is invalid"], password: ["is too short"] });
     expect(error.name).toBe("ValidationError");

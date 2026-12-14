@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addRoute, clearRoutes, listRoute, router } from "../../packages/framework/src/router/router.ts";
 import { RouteInfo } from "../../packages/framework/src/router/types.ts";
 
@@ -106,6 +106,40 @@ describe("router", () => {
       action: "two",
       params: { id: "1", sub: "2" },
     });
+  });
+
+  it("matches a tail parameter across multiple path segments", () => {
+    route("TestController", "GET", "/files/{path+}", "read");
+
+    expect(router(request("/files/a/b/c"), "GET")).toEqual({
+      controller: "TestController",
+      action: "read",
+      params: { path: "a/b/c" },
+    });
+  });
+
+  it("uses an empty value when a compiled route capture is missing", () => {
+    route("TestController", "GET", "/fallback/{id}", "fallback");
+    const nativeExec = RegExp.prototype.exec;
+    const exec = vi.spyOn(RegExp.prototype, "exec").mockImplementation(function (
+      this: RegExp,
+      input: string,
+    ) {
+      if (this.source.includes("([^/]+)")) {
+        return Object.assign(["/fallback/value", undefined], {
+          index: 0,
+          input,
+          groups: undefined,
+        }) as RegExpExecArray;
+      }
+      return nativeExec.call(this, input);
+    });
+
+    try {
+      expect(router(request("/fallback/value"), "GET")?.params).toEqual({ id: "" });
+    } finally {
+      exec.mockRestore();
+    }
   });
 
   it("keeps declaration order among competing dynamic routes", () => {

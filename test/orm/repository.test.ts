@@ -156,8 +156,8 @@ describe("Repository", () => {
 
     expect(db.calls).toEqual([
       {
-        sql: 'UPDATE "travelers" SET "id" = $1, "email" = $2 WHERE "id" = $3 RETURNING *',
-        params: [7, "new@b.fr", 7],
+        sql: 'UPDATE "travelers" SET "email" = $1 WHERE "id" = $2 RETURNING *',
+        params: ["new@b.fr", 7],
       },
     ]);
     expect(saved).toEqual(traveler({ _id: 7, _email: "new@b.fr" }));
@@ -168,6 +168,13 @@ describe("Repository", () => {
 
     await expect(repository.save(traveler({ _id: 99, _email: "a@b.fr" }))).rejects.toThrow(
       OrmError,
+    );
+  });
+
+  it("save rejects an entity that has an id but no updatable fields", async () => {
+    const repository = new Repository(fakeDb([]), Traveler);
+    await expect(repository.save(traveler({ _id: 5 }))).rejects.toThrow(
+      "save() : aucune colonne à mettre à jour",
     );
   });
 
@@ -190,7 +197,7 @@ describe("Repository", () => {
     await new Repository(db, Traveler).save(traveler({ _id: 8, _email: "new@b.fr" }));
 
     expect(db.calls[0]?.sql).toBe(
-      'UPDATE "travelers" SET "id" = $1, "email" = $2 WHERE "id" = $3 RETURNING *',
+      'UPDATE "travelers" SET "email" = $1 WHERE "id" = $2 RETURNING *',
     );
   });
 });

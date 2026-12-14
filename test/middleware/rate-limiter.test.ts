@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 import { rateLimiter, clearRateLimitStore } from "../../packages/framework/src/middleware/rate-limiter.ts";
 import { createMockContext } from "./helpers.ts";
 
@@ -6,6 +6,10 @@ describe("Rate Limiter", () => {
   beforeEach(() => {
     clearRateLimitStore();
     vi.useFakeTimers();
+  });
+  afterEach(() => {
+    clearRateLimitStore();
+    vi.useRealTimers();
   });
 
   it("passes through when disabled", async () => {
@@ -72,6 +76,21 @@ describe("Rate Limiter", () => {
 
     await middleware(ctx3, next);
     expect(next).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps the rate-limit entry while another timestamp remains active", async () => {
+    const middleware = rateLimiter({ enabled: true, maxRequests: 3, windowSeconds: 1 });
+    const first = createMockContext();
+    const second = createMockContext();
+    first.req.socket.remoteAddress = "shared-ip";
+    second.req.socket.remoteAddress = "shared-ip";
+
+    await middleware(first, vi.fn());
+    vi.advanceTimersByTime(500);
+    await middleware(second, vi.fn());
+    vi.advanceTimersByTime(500);
+
+    expect(second.res.getHeader("X-RateLimit-Remaining")).toBe("1");
   });
 
   it("handles unknown IP", async () => {

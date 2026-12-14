@@ -128,6 +128,21 @@ describe("Kernel", () => {
     expect(mocks.testConnection).toHaveBeenCalledTimes(1);
   });
 
+  it("does not register duplicate signal handlers after restarting the server", async () => {
+    mocks.testConnection.mockResolvedValue(true);
+    const server = makeFakeServer();
+    mocks.createServer.mockImplementation(() => server);
+    const kernel = createKernel(validConfig());
+
+    await kernel.listen();
+    await kernel.shutdown();
+    await kernel.listen();
+
+    expect(registered.has("SIGINT")).toBe(true);
+    expect([...registered.keys()]).toEqual(["SIGINT", "SIGTERM"]);
+    expect(mocks.createServer).toHaveBeenCalledTimes(2);
+  });
+
   it("listen() rejects and does not attach handlers when the server errors", async () => {
     mocks.testConnection.mockResolvedValue(true);
     const server = makeFakeServer();
@@ -166,12 +181,14 @@ describe("Kernel", () => {
     const server = makeFakeServer();
     mocks.createServer.mockImplementation(() => server);
     const kernel = createKernel(validConfig());
+    const exitSpy = vi.spyOn(process, "exit").mockImplementation(() => undefined as never);
 
     await kernel.listen();
     registered.get("SIGINT")?.();
     await new Promise((resolve) => setImmediate(resolve));
 
     expect(server.close).toHaveBeenCalledTimes(1);
+    expect(exitSpy).toHaveBeenCalledWith(0);
     expect(kernel.config).toBeDefined();
   });
 });

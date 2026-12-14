@@ -23,11 +23,19 @@ const fake = vi.hoisted(() => {
     connect: vi.fn(async () => client),
     end: vi.fn(async () => {}),
   };
-  return { client, clientCalls, pool };
+  const setTypeParser = vi.fn();
+  const typeParserRegistrations: { oid: number; parser: (value: string) => unknown }[] = [];
+  return { client, clientCalls, pool, setTypeParser, typeParserRegistrations };
 });
 
 vi.mock("pg", () => ({
   default: {
+    types: {
+      setTypeParser: (oid: number, parser: (value: string) => unknown) => {
+        fake.typeParserRegistrations.push({ oid, parser });
+        fake.setTypeParser(oid, parser);
+      },
+    },
     // new pg.Pool(config) renvoie toujours le même faux pool, en retenant la config reçue
     Pool: function (config: unknown) {
       fake.pool.config = config;
@@ -43,6 +51,12 @@ beforeEach(() => {
 });
 
 describe("PostgresDriver", () => {
+  it("configures bigint values to be parsed as numbers", () => {
+    const registration = fake.typeParserRegistrations.find(({ oid }) => oid === 20);
+    expect(registration).toBeDefined();
+    expect(registration?.parser("42")).toBe(42);
+  });
+
   it("crée un pool avec la configuration reçue", () => {
     new PostgresDriver({ connectionString: "postgres://test" });
 

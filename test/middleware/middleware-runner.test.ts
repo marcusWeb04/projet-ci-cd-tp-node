@@ -72,6 +72,27 @@ describe("Middleware Runner", () => {
     expect(onError).toHaveBeenCalledWith(expect.any(Error), ctx);
   });
 
+  it("forwards errors thrown by the error handler to the outer handler", async () => {
+    const handlerError = new Error("error handler failed");
+    const onError = vi.fn().mockImplementationOnce(() => {
+      throw handlerError;
+    });
+    const runner = createMiddlewareRunner({
+      onError,
+    });
+    const ctx = createMockContext();
+    const middlewareError = new Error("middleware failed");
+
+    await runner([
+      async () => {
+        throw middlewareError;
+      },
+    ], ctx);
+
+    expect(onError).toHaveBeenNthCalledWith(1, middlewareError, ctx);
+    expect(onError).toHaveBeenNthCalledWith(2, handlerError, ctx);
+  });
+
   it("ensures single response", async () => {
      const respondSpy = vi.fn();
      const middlewares: Middleware[] = [

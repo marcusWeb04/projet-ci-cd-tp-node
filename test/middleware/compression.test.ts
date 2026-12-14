@@ -103,6 +103,16 @@ describe("Compression", () => {
     expect(ctx.res.getHeader("Vary")).toBe("Origin, Accept-Encoding");
   });
 
+  it("does not duplicate Accept-Encoding in an existing Vary header", async () => {
+    const middleware = compression({ enabled: true, threshold: 10 });
+    const ctx = createMockContext();
+    ctx.res.setHeader("Vary", "Origin, Accept-Encoding");
+
+    await middleware(ctx, vi.fn());
+
+    expect(ctx.res.getHeader("Vary")).toBe("Origin, Accept-Encoding");
+  });
+
   it("does not compress below threshold", async () => {
     const middleware = compression({ enabled: true, threshold: 1000 });
     const ctx = createMockContext();
@@ -176,6 +186,37 @@ describe("Compression", () => {
       expect.any(Object), // Stream
       expect.objectContaining({ "Content-Encoding": "deflate" })
     );
+  });
+
+  it.each(["br", "gzip"])("compresses streams using %s", async (encoding) => {
+    const middleware = compression({ enabled: true, threshold: 10 });
+    const ctx = createMockContext();
+    ctx.req.headers["accept-encoding"] = encoding;
+    const respond = vi.fn();
+
+    ctx.respond = respond;
+    await middleware(ctx, async () => {
+      ctx.respond(200, createMockReadableStream("stream"));
+    });
+
+    expect(respond).toHaveBeenCalledWith(
+      200,
+      expect.any(Object),
+      expect.objectContaining({ "Content-Encoding": encoding }),
+    );
+  });
+
+  it("passes non-string, non-buffer bodies through", async () => {
+    const middleware = compression({ enabled: true, threshold: 1 });
+    const ctx = createMockContext();
+    ctx.req.headers["accept-encoding"] = "gzip";
+    const respond = vi.fn();
+    const body = { message: "json" };
+
+    ctx.respond = respond;
+    await middleware(ctx, async () => ctx.respond(200, body));
+
+    expect(respond).toHaveBeenCalledWith(200, body, {});
   });
 
   it("removes Content-Length header", async () => {
