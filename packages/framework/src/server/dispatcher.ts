@@ -1,4 +1,5 @@
 import type http from "node:http";
+import type { ControllerLoader } from "../controllers/loader.ts";
 import type { Router } from "../router/types.ts";
 
 type ControllerAction = (
@@ -12,7 +13,7 @@ type ControllerConstructor = new () => ControllerInstance;
 
 export type DispatcherDeps = {
   router: Router;
-  loadController: (name: string) => Promise<ControllerConstructor>;
+  loadController: ControllerLoader;
 };
 
 export function createDispatcher({ router, loadController }: DispatcherDeps) {
@@ -40,7 +41,7 @@ export function createDispatcher({ router, loadController }: DispatcherDeps) {
     try {
       const ControllerClass = await loadController(match.controller);
       const instance = new ControllerClass();
-      const handler = instance[match.action];
+      const handler = (instance as Record<string, unknown>)[match.action];
 
       if (typeof handler !== "function") {
         response.writeHead(500, { "Content-Type": "application/json" });

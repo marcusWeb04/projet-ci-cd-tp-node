@@ -13,4 +13,14 @@ export const appConfig = defineConfig({
   },
   rateLimit: { maxRequests: 200, windowSeconds: 60 },
   api: { version: "v1" },
+  controllers: [
+    {
+      name: "ExempleController",
+      load: () => import("./Controllers/ExempleController.ts"),
+    },
+    {
+      name: "UserController",
+      load: () => import("./Controllers/UserController.ts"),
+    },
+  ],
 });

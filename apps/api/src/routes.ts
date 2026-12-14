@@ -8,3 +8,6 @@ addRoute("ExempleController", { method: "POST", path: "/exemple", name: "exemple
 addRoute("ExempleController", { method: "PATCH", path: "/exemple/{id}", name: "exemple_patch", action: "patch" });
 addRoute("ExempleController", { method: "PUT", path: "/exemple/{id}", name: "exemple_replace", action: "replace" });
 addRoute("ExempleController", { method: "DELETE", path: "/exemple/{id}", name: "exemple_delete", action: "remove" });
+
+addRoute("UserController", { method: "GET", path: "/users", name: "users_index", action: "index" });
+addRoute("UserController", { method: "GET", path: "/users/{id}", name: "users_show", action: "show" });
