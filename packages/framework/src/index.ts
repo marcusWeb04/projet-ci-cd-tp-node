@@ -1,3 +1,4 @@
+export { addToList, removeFromList } from "./utils/listHandler.ts";
 export { createKernel, Kernel } from "./kernel.js";
 export type { Router, RouteMatch } from "./router/types.js";
 export type { ControllerEntry } from "./controllers/loader.ts";

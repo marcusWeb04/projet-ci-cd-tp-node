@@ -13,14 +13,11 @@ export const appConfig = defineConfig({
   },
   rateLimit: { maxRequests: 200, windowSeconds: 60 },
   api: { version: "v1" },
-  controllers: [
-    {
-      name: "ExempleController",
-      load: () => import("./Controllers/ExempleController.ts"),
-    },
-    {
-      name: "UserController",
-      load: () => import("./Controllers/UserController.ts"),
-    },
+    controllers: [
+    { name: "ArticleController", load: () => import("./Controllers/ArticleController.ts") },
+    { name: "AuthorController",  load: () => import("./Controllers/AuthorController.ts") },
+    { name: "BookController",    load: () => import("./Controllers/BookController.ts") },
+    { name: "ReviewController",  load: () => import("./Controllers/ReviewController.ts") },
+    { name: "WebsiteController", load: () => import("./Controllers/WebsiteController.ts") },
   ],
 });

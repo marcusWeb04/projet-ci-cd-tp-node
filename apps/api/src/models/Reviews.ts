@@ -1,5 +1,5 @@
-import type { Website } from "./Website.ts";
-import { addToList, removeFromList } from "../../../../packages/framework/src/utils/listHandler.ts";
+import type { Website } from './Website.ts';
+import {addToList, removeFromList} from '@ohrapif/framework'
 
 export class Review {
   private _id: number | null;
@@ -49,4 +49,3 @@ export class Review {
     this._websites = removeFromList(this._websites, website);
   }
 }
-

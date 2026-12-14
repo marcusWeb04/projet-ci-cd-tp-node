@@ -1,6 +1,6 @@
-import type { Book } from "./Book.ts";
-import type { Website } from "./Website.ts";
-import { addToList, removeFromList } from "../../../../packages/framework/src/utils/listHandler.ts";
+import type { Book } from './Book.ts';
+import type { Website } from './Website.ts';
+import {addToList, removeFromList} from '@ohrapif/framework'
 
 export class Article {
   private _id: number | null;
@@ -74,4 +74,3 @@ export class Article {
     this._books = removeFromList(this._books, book);
   }
 }
-

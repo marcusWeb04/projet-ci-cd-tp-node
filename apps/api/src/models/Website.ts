@@ -1,5 +1,5 @@
-import type { Article } from "./Article.ts";
-import { addToList, removeFromList } from "../../../../packages/framework/src/utils/listHandler.ts";
+import type { Article } from './Article.ts';
+import {addToList, removeFromList} from '@ohrapif/framework'
 
 export class Website {
   private _id: number | null;
@@ -61,4 +61,3 @@ export class Website {
     };
   }
 }
-

@@ -1,10 +1,6 @@
 // User.ts — l'entité User (sujet § 3.1) : une classe normale, puis defineEntity()
 // qui dit à l'ORM dans quelle table et quelles colonnes la ranger.
-import {
-  Column,
-  defineEntity,
-  PrimaryGeneratedColumn,
-} from "../../../../packages/framework/src/orm/index.ts";
+import { Column, defineEntity, PrimaryGeneratedColumn } from "@ohrapif/framework";
 
 export class User {
   // undefined tant que la base n'a pas attribué d'id :
