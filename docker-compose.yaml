@@ -30,6 +30,12 @@ services:
       target: development
     ports:
       - "8000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.node.rule=Host(`api.engexit.fyi`)"
+      - "traefik.http.routers.node.entrypoints=websecure"
+      - "traefik.http.routers.node.tls.certresolver=letsencrypt"
+      - "traefik.http.services.node.loadbalancer.server.port=8000"
     tty: true
     stdin_open: true
     volumes:
