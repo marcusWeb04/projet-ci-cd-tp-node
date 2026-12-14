@@ -1,8 +1,7 @@
-import jwt, {
-  JsonWebTokenError,
-  TokenExpiredError,
-  type JwtPayload,
-} from "jsonwebtoken";
+import jwt from "jsonwebtoken";
+import type { JwtPayload } from "jsonwebtoken";
+
+const { JsonWebTokenError, TokenExpiredError } = jwt;
 
 export interface TokenClaims { sub: string; role: string; [k: string]: unknown; }
 export type VerifyResult =

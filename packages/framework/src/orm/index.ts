@@ -19,7 +19,7 @@ export { Column, defineEntity, PrimaryGeneratedColumn } from "./entity.ts";
 export type { ColumnDefinition } from "./entity.ts";
 
 // Lire et écrire des entités
-export { Repository } from "./repository.ts";
+export { toEntity, toRow, Repository } from "./repository.ts";
 
 // Erreurs et types partagés
 export { OrmError } from "./metadata.ts";

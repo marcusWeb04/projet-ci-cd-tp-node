@@ -1,42 +1,30 @@
-// apps/api/src/routes.ts
 import { addRoute } from "@ohrapif/framework";
 
-// --- ArticleController ---
-addRoute("ArticleController", { method: "GET", path: "/articles", name: "article_all", action: "all" });
-addRoute("ArticleController", { method: "GET", path: "/articles/{id}", name: "article_id", action: "getId" });
-addRoute("ArticleController", { method: "POST", path: "/articles", name: "article_add", action: "add" });
-addRoute("ArticleController", { method: "PATCH", path: "/articles/{id}", name: "article_patch", action: "patch" });
-addRoute("ArticleController", { method: "PUT", path: "/articles/{id}", name: "article_replace", action: "replace" });
-addRoute("ArticleController", { method: "DELETE", path: "/articles/{id}", name: "article_delete", action: "remove" });
+addRoute("UserController", { method: "POST",  path: "/register",          name: "user_register",   action: "register" });
+addRoute("UserController", { method: "POST",  path: "/login",             name: "user_login",      action: "login" });
+addRoute("UserController", { method: "GET",   path: "/me",                name: "user_me",         action: "me" });
+addRoute("UserController", { method: "PATCH", path: "/me",                name: "user_me_update",  action: "updateMe" });
+addRoute("UserController", { method: "POST",  path: "/me/avatar",         name: "user_me_avatar",  action: "uploadAvatar" });
+addRoute("UserController", { method: "POST",  path: "/logout",            name: "user_logout",     action: "logout" });
+addRoute("UserController", { method: "GET",   path: "/users",             name: "user_index",      action: "index" });
+addRoute("UserController", { method: "GET",   path: "/users/{id}",        name: "user_show",       action: "show" });
 
-// --- AuthorController ---
-addRoute("AuthorController", { method: "GET", path: "/authors", name: "author_all", action: "all" });
-addRoute("AuthorController", { method: "GET", path: "/authors/{id}", name: "author_id", action: "getId" });
-addRoute("AuthorController", { method: "POST", path: "/authors", name: "author_add", action: "add" });
-addRoute("AuthorController", { method: "PATCH", path: "/authors/{id}", name: "author_patch", action: "patch" });
-addRoute("AuthorController", { method: "PUT", path: "/authors/{id}", name: "author_replace", action: "replace" });
-addRoute("AuthorController", { method: "DELETE", path: "/authors/{id}", name: "author_delete", action: "remove" });
+addRoute("JourneyControllerV1", { method: "GET",    path: "/v1/journeys",                  name: "v1_journeys_index",   action: "index" });
+addRoute("JourneyControllerV1", { method: "POST",   path: "/v1/journeys",                  name: "v1_journeys_store",   action: "store" });
+addRoute("JourneyControllerV1", { method: "GET",    path: "/v1/journeys/{id}",             name: "v1_journeys_show",    action: "show" });
+addRoute("JourneyControllerV1", { method: "PATCH",  path: "/v1/journeys/{id}",             name: "v1_journeys_update",  action: "update" });
+addRoute("JourneyControllerV1", { method: "DELETE", path: "/v1/journeys/{id}",             name: "v1_journeys_destroy", action: "destroy" });
+addRoute("JourneyControllerV1", { method: "POST",   path: "/v1/journeys/{id}/cover",       name: "v1_journeys_cover",   action: "uploadCover" });
 
-// --- BookController ---
-addRoute("BookController", { method: "GET", path: "/books", name: "book_all", action: "all" });
-addRoute("BookController", { method: "GET", path: "/books/{id}", name: "book_id", action: "getId" });
-addRoute("BookController", { method: "POST", path: "/books", name: "book_add", action: "add" });
-addRoute("BookController", { method: "PATCH", path: "/books/{id}", name: "book_patch", action: "patch" });
-addRoute("BookController", { method: "PUT", path: "/books/{id}", name: "book_replace", action: "replace" });
-addRoute("BookController", { method: "DELETE", path: "/books/{id}", name: "book_delete", action: "remove" });
+addRoute("StepController", { method: "POST",   path: "/v1/journeys/{journeyId}/steps",                      name: "v1_steps_store",  action: "store" });
+addRoute("StepController", { method: "PATCH",  path: "/v1/journeys/{journeyId}/steps/{stepId}",             name: "v1_steps_update", action: "update" });
+addRoute("StepController", { method: "PATCH",  path: "/v1/journeys/{journeyId}/steps/{stepId}/position",    name: "v1_steps_move",   action: "move" });
+addRoute("StepController", { method: "DELETE", path: "/v1/journeys/{journeyId}/steps/{stepId}",             name: "v1_steps_destroy",action: "destroy" });
+addRoute("StepController", { method: "POST",   path: "/v1/journeys/{journeyId}/steps/{stepId}/photo",       name: "v1_steps_photo",  action: "uploadPhoto" });
 
-// --- ReviewController ---
-addRoute("ReviewController", { method: "GET", path: "/reviews", name: "review_all", action: "all" });
-addRoute("ReviewController", { method: "GET", path: "/reviews/{id}", name: "review_id", action: "getId" });
-addRoute("ReviewController", { method: "POST", path: "/reviews", name: "review_add", action: "add" });
-addRoute("ReviewController", { method: "PATCH", path: "/reviews/{id}", name: "review_patch", action: "patch" });
-addRoute("ReviewController", { method: "PUT", path: "/reviews/{id}", name: "review_replace", action: "replace" });
-addRoute("ReviewController", { method: "DELETE", path: "/reviews/{id}", name: "review_delete", action: "remove" });
+addRoute("CommentController", { method: "GET",    path: "/v1/journeys/{journeyId}/comments",             name: "v1_comments_index",   action: "index" });
+addRoute("CommentController", { method: "POST",   path: "/v1/journeys/{journeyId}/comments",             name: "v1_comments_store",   action: "store" });
+addRoute("CommentController", { method: "DELETE", path: "/v1/journeys/{journeyId}/comments/{commentId}",  name: "v1_comments_destroy", action: "destroy" });
 
-// --- WebsiteController ---
-addRoute("WebsiteController", { method: "GET", path: "/websites", name: "website_all", action: "all" });
-addRoute("WebsiteController", { method: "GET", path: "/websites/{id}", name: "website_id", action: "getId" });
-addRoute("WebsiteController", { method: "POST", path: "/websites", name: "website_add", action: "add" });
-addRoute("WebsiteController", { method: "PATCH", path: "/websites/{id}", name: "website_patch", action: "patch" });
-addRoute("WebsiteController", { method: "PUT", path: "/websites/{id}", name: "website_replace", action: "replace" });
-addRoute("WebsiteController", { method: "DELETE", path: "/websites/{id}", name: "website_delete", action: "remove" });
+addRoute("JourneyControllerV2", { method: "GET", path: "/v2/journeys",        name: "v2_journeys_index", action: "index" });
+addRoute("JourneyControllerV2", { method: "GET", path: "/v2/journeys/{id}",   name: "v2_journeys_show",  action: "show" });

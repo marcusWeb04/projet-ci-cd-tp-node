@@ -1,4 +1,3 @@
-// packages/framework/src/kernel.ts
 import http from "node:http";
 import type { FrameworkConfig } from "./config/index.ts";
 import { validateConfig } from "./config/validate.ts";
@@ -45,6 +44,7 @@ export class Kernel {
       createDispatcher({
         router: this.router,
         loadController: this.loadController,
+        config: this.config,
       }),
     );
     this.server = server;

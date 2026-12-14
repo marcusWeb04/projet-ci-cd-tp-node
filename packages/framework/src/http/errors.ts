@@ -25,7 +25,7 @@ export class HttpError extends Error {
 export class ValidationError extends HttpError {
   constructor(errors: FieldError[]) {
     super(
-      400,
+      422,
       "Validation failed",
       Object.fromEntries(errors.map((e): [string, string[]] => [e.field, [e.message]])),
     );

@@ -99,25 +99,25 @@ export class Repository<T> {
     return false;
   }
 
-  // save(user) : pas d'id -> INSERT ; un id -> UPDATE. Renvoie l'entité telle qu'elle est en base.
   async save(entity: T): Promise<T> {
     const data = toRow(this.meta, entity);
     const pk = this.meta.primaryColumn.columnName;
-    // undefined si l'entité n'a jamais été enregistrée (toRow a omis le champ)
     const id = data[pk];
     let rows;
-    if (id === undefined) {
+
+    if (id === undefined || id === null) {
+      delete data[pk];
       rows = await this.query().insert(data).execute();
     } else {
-      rows = await this.query().update(data).where(pk, "=", id).execute();
-    }
-    // Grâce à RETURNING *, la base renvoie la ligne écrite (avec l'id généré pour un INSERT).
-    // Aucune ligne : un UPDATE visait un id qui n'existe pas.
-    let row = rows[0];
-    if (row === undefined) {
-      throw new OrmError("row is empty");
+      const { [pk]: _pk, ...updateData } = data;
+      if (Object.keys(updateData).length === 0) {
+        throw new OrmError("save() : aucune colonne à mettre à jour");
+      }
+      rows = await this.query().update(updateData).where(pk, "=", id).execute();
     }
 
+    const row = rows[0];
+    if (row === undefined) throw new OrmError("row is empty");
     return toEntity(this.meta, row);
   }
 }

@@ -2,7 +2,13 @@ import { defineConfig } from "@ohrapif/framework/config";
 
 export const appConfig = defineConfig({
   server: { host: process.env.HOST ?? "0.0.0.0", port: Number(process.env.PORT ?? 8000) },
-  auth: { jwt: { secret: process.env.JWTSECRET } },
+  auth: {
+    jwt: {
+      secret: process.env.JWTSECRET,
+      tokenLifetime: 3600,
+    },
+    password: { costFactor: 10 },
+  },
   uploads: { maxFileSize: 10 * 1024 * 1024 },
   database: {
     database: process.env.PGDATABASE,
@@ -11,13 +17,13 @@ export const appConfig = defineConfig({
     user: process.env.PGUSER,
     port: Number(process.env.PGPORT),
   },
-  rateLimit: { maxRequests: 200, windowSeconds: 60 },
+  rateLimit: { enabled: true, maxRequests: 100, windowSeconds: 60 },
   api: { version: "v1" },
-    controllers: [
-    { name: "ArticleController", load: () => import("./Controllers/ArticleController.ts") },
-    { name: "AuthorController",  load: () => import("./Controllers/AuthorController.ts") },
-    { name: "BookController",    load: () => import("./Controllers/BookController.ts") },
-    { name: "ReviewController",  load: () => import("./Controllers/ReviewController.ts") },
-    { name: "WebsiteController", load: () => import("./Controllers/WebsiteController.ts") },
+  controllers: [
+    { name: "UserController", load: () => import("./Controllers/UserController.ts") },
+    { name: "JourneyControllerV1", load: () => import("./Controllers/JourneyControllerV1.ts") },
+    { name: "JourneyControllerV2", load: () => import("./Controllers/JourneyControllerV2.ts") },
+    { name: "StepController", load: () => import("./Controllers/StepController.ts") },
+    { name: "CommentController", load: () => import("./Controllers/CommentController.ts") },
   ],
 });

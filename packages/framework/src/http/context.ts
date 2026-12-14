@@ -2,6 +2,12 @@ import { IncomingMessage, ServerResponse } from "node:http";
 
 export interface AuthContext { userId: string; role: string; }
 
+declare module "node:http" {
+  interface IncomingMessage {
+    auth?: AuthContext;
+  }
+}
+
 export interface Context {
   req: IncomingMessage;
   res: ServerResponse;

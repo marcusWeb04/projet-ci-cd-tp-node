@@ -1,94 +1,59 @@
--- PostgreSQL 18
+-- schema.sql — tables métier (sujet § 3.1 + § 3.2)
+-- À exécuter une fois pour initialiser la base.
 
--- Entités
-
-CREATE TABLE articles (
-  id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  name text NOT NULL CHECK (btrim(name) <> '' AND char_length(name) <= 100)
+-- users (déjà existant — recréé ici pour référence, à NE PAS ré-exécuter si déjà là)
+CREATE TABLE users (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email text NOT NULL UNIQUE CHECK (btrim(email) <> '' AND char_length(email) <= 255),
+  password text NOT NULL,
+  display_name text NOT NULL CHECK (btrim(display_name) <> '' AND char_length(display_name) <= 100),
+  role text NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+  avatar_path  text CHECK (char_length(avatar_path) <= 255),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
--- name nullable, comme dans le modèle Author
-CREATE TABLE authors (
-  id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  name text CHECK (name IS NULL OR (btrim(name) <> '' AND char_length(name) <= 100))
+-- journeys : carnet de voyage (tags en TEXT CSV)
+CREATE TABLE IF NOT EXISTS journeys (
+  id SERIAL PRIMARY KEY,
+  author_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',
+  cover_path TEXT,
+  visibility TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('public', 'private')),
+  tags TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- (supprimez l'index GIN sur tags — plus pertinent pour text[])
+CREATE INDEX IF NOT EXISTS idx_journeys_author ON journeys(author_id);
+CREATE INDEX IF NOT EXISTS idx_journeys_visibility ON journeys(visibility);
+CREATE INDEX IF NOT EXISTS idx_journeys_created_at ON journeys(created_at DESC);
 
--- name nullable, comme dans le modèle Book
-CREATE TABLE books (
-  id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  name text CHECK (name IS NULL OR (btrim(name) <> '' AND char_length(name) <= 100))
+-- steps : étapes d'un carnet
+CREATE TABLE IF NOT EXISTS steps (
+  id SERIAL PRIMARY KEY,
+  journey_id INTEGER NOT NULL REFERENCES journeys(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  photo_path TEXT,
+  position INTEGER NOT NULL,
+  step_date DATE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_steps_journey ON steps(journey_id);
+CREATE INDEX IF NOT EXISTS idx_steps_journey_position ON steps(journey_id, position);
 
-CREATE TABLE reviews (
-  id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  text text NOT NULL CHECK (btrim(text) <> '' AND char_length(text) <= 5000)
+-- comments : commentaires sur un carnet (suppression logique via deleted_at)
+CREATE TABLE IF NOT EXISTS comments (
+  id SERIAL PRIMARY KEY,
+  journey_id INTEGER NOT NULL REFERENCES journeys(id) ON DELETE CASCADE,
+  author_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  content TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  deleted_at TIMESTAMPTZ
 );
-
-CREATE TABLE websites (
-  id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  name text NOT NULL CHECK (btrim(name) <> '' AND char_length(name) <= 100)
-);
-
--- Tables de liaison (plusieurs-à-plusieurs)
--- La clé primaire composite empêche les doublons, et supprimer
--- un élément supprime ses liens (ON DELETE CASCADE).
-
-CREATE TABLE article_books (
-  article_id bigint NOT NULL REFERENCES articles (id) ON DELETE CASCADE,
-  book_id    bigint NOT NULL REFERENCES books (id)    ON DELETE CASCADE,
-  PRIMARY KEY (article_id, book_id)
-);
-
-CREATE TABLE article_websites (
-  article_id bigint NOT NULL REFERENCES articles (id) ON DELETE CASCADE,
-  website_id bigint NOT NULL REFERENCES websites (id) ON DELETE CASCADE,
-  PRIMARY KEY (article_id, website_id)
-);
-
-CREATE TABLE author_books (
-  author_id bigint NOT NULL REFERENCES authors (id) ON DELETE CASCADE,
-  book_id   bigint NOT NULL REFERENCES books (id)   ON DELETE CASCADE,
-  PRIMARY KEY (author_id, book_id)
-);
-
-CREATE TABLE author_articles (
-  author_id  bigint NOT NULL REFERENCES authors (id)  ON DELETE CASCADE,
-  article_id bigint NOT NULL REFERENCES articles (id) ON DELETE CASCADE,
-  PRIMARY KEY (author_id, article_id)
-);
-
-CREATE TABLE author_reviews (
-  author_id bigint NOT NULL REFERENCES authors (id) ON DELETE CASCADE,
-  review_id bigint NOT NULL REFERENCES reviews (id) ON DELETE CASCADE,
-  PRIMARY KEY (author_id, review_id)
-);
-
-CREATE TABLE author_websites (
-  author_id  bigint NOT NULL REFERENCES authors (id)  ON DELETE CASCADE,
-  website_id bigint NOT NULL REFERENCES websites (id) ON DELETE CASCADE,
-  PRIMARY KEY (author_id, website_id)
-);
-
-CREATE TABLE book_reviews (
-  book_id   bigint NOT NULL REFERENCES books (id)   ON DELETE CASCADE,
-  review_id bigint NOT NULL REFERENCES reviews (id) ON DELETE CASCADE,
-  PRIMARY KEY (book_id, review_id)
-);
-
-CREATE TABLE review_websites (
-  review_id  bigint NOT NULL REFERENCES reviews (id)  ON DELETE CASCADE,
-  website_id bigint NOT NULL REFERENCES websites (id) ON DELETE CASCADE,
-  PRIMARY KEY (review_id, website_id)
-);
-
--- Index sur le second côté de chaque clé composite
--- (la clé primaire ne couvre que les recherches par le premier côté)
-
-CREATE INDEX article_books_book_idx       ON article_books (book_id);
-CREATE INDEX article_websites_website_idx ON article_websites (website_id);
-CREATE INDEX author_books_book_idx        ON author_books (book_id);
-CREATE INDEX author_articles_article_idx  ON author_articles (article_id);
-CREATE INDEX author_reviews_review_idx    ON author_reviews (review_id);
-CREATE INDEX author_websites_website_idx  ON author_websites (website_id);
-CREATE INDEX book_reviews_review_idx      ON book_reviews (review_id);
-CREATE INDEX review_websites_website_idx  ON review_websites (website_id);
+CREATE INDEX IF NOT EXISTS idx_comments_journey ON comments(journey_id);
+CREATE INDEX IF NOT EXISTS idx_comments_journey_created ON comments(journey_id, created_at);

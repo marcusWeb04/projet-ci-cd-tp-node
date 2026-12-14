@@ -46,6 +46,6 @@ export async function testConnection(databaseConfig: DatabaseConfig): Promise<bo
       return false;
     }
   };
-  
+
   return connect();
 }

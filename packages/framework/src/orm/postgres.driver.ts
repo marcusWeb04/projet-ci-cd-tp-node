@@ -3,6 +3,8 @@
 import pg from "pg";
 import type { Driver, Queryable, Row } from "./driver.ts";
 
+pg.types.setTypeParser(20, (value: string) => Number.parseInt(value, 10));
+
 export class PostgresDriver implements Driver {
   // Un pool garde plusieurs connexions ouvertes et les prête à chaque requête,
   // au lieu d'en ouvrir une nouvelle à chaque fois (coûteux).
