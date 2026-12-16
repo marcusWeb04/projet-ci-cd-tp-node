@@ -1,0 +1,39 @@
+name: Rollback
+
+# Retour arrière manuel : Actions > Rollback > Run workflow > saisir le tag (ex. v1.0.0)
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version à redéployer (ex. v1.0.0)"
+        required: true
+        type: string
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    env:
+      VERSION: ${{ inputs.tag }}
+      HOST: ${{ vars.MASTER_HOST }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+
+      - name: Redéployer la version demandée
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${VERSION}"
+          echo "${{ secrets.GITHUB_TOKEN }}" | ssh deploy@$HOST \
+            "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
+          ssh deploy@$HOST bash -s -- "$IMAGE" < scripts/remote-deploy.sh
+
+      - name: Vérifier que l'application est accessible
+        run: curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "${{ vars.APP_URL }}/health"

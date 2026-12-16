@@ -1,32 +1,41 @@
-name: ci
+name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_call:   # réutilisé par release.yml
 
 jobs:
   test:
+    name: Typecheck, build et tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
           node-version: 26
           cache: npm
 
-      # installation des dépendances
-      - run: npm ci
+      - name: Installer les dépendances
+        run: npm ci
 
-      - run: npm run typecheck
+      - name: Vérification des types
+        run: npm run typecheck
 
-      - run: npm test
+      - name: Build des packages
+        run: npm run build
 
-      - run: npm run build
+      - name: Tests (vitest + coverage)
+        run: npm test
 
   docker:
+    name: Build de l'image Docker
     runs-on: ubuntu-latest
-    needs: test
+    needs: test   # ne démarre que si les tests réussissent
     steps:
-      - uses: actions/checkout@v7
-      - run: docker build -t ohrapif:ci .
+      - uses: actions/checkout@v4
+
+      - name: Construire l'image de production
+        run: docker build --target production -t ohrapif:ci .
