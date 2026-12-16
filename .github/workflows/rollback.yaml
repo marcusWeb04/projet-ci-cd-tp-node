@@ -1,6 +1,6 @@
 name: Rollback
 
-# Retour arrière manuel : Actions > Rollback > Run workflow > saisir le tag (ex. v1.0.0)
+# Retour arrière manuel : Actions > Rollback > Run workflows > saisir le tag (ex. v1.0.0)
 on:
   workflow_dispatch:
     inputs:
