@@ -1,79 +1,53 @@
-# NodeJS - Final Project
+## CI/CD
 
-## Routes
+### Chaîne complète
 
-Pour gérer la création des routes, il faut respecter deux étapes.
-
-### 1. Créer le fichier `routes.json`
-
-Créer le fichier `routes.json` dans le dossier `var/cache`, en utilisant le chemin suivant :
-
-```text
-./var/cache/routes.json
+```
+Code modifié → Tests → Image Docker → Registry (GHCR) → Déploiement SSH → Application accessible
 ```
 
-### 2. Définir les routes
+| Workflow | Déclencheur | Rôle |
+|---|---|---|
+| `ci.yml` | push sur `main`, pull request | typecheck, build, tests, build de l'image. Un échec bloque la suite. |
+| `release.yml` | tag `vX.Y.Z` | tests, publication de l'image versionnée sur GHCR, déploiement par SSH. |
+| `rollback.yml` | manuel | redéploie une version précédente. |
 
-Les routes doivent être définies dans le fichier `routes.json` en respectant la structure suivante :
+### Prérequis
 
-```json
-{
-  "ExempleController": [
-    {
-      "method": "GET",
-      "path": "/exemple",
-      "name": "exemple_index",
-      "action": "index",
-      "file": "ExempleController"
-    },
-    {
-      "method": "POST",
-      "path": "/exemple",
-      "name": "exemple_add",
-      "action": "add",
-      "file": "ExempleController"
-    },
-    {
-      "method": "PATCH",
-      "path": "/exemple/:id",
-      "name": "exemple_patch",
-      "action": "patch",
-      "file": "ExempleController"
-    },
-    {
-      "method": "PUT",
-      "path": "/exemple/:id",
-      "name": "exemple_replace",
-      "action": "replace",
-      "file": "ExempleController"
-    },
-    {
-      "method": "DELETE",
-      "path": "/exemple/:id",
-      "name": "exemple_delete",
-      "action": "remove",
-      "file": "ExempleController"
-    }
-  ]
-}
+**Serveur** : Docker et `curl` installés, un utilisateur `deploy` dans le groupe
+`docker` avec une clé SSH autorisée, le port 80 ouvert.
+
+**Variables** (Settings > Secrets and variables > Actions > Variables) :
+
+| Variable | Contenu |
+|---|---|
+| `MASTER_HOST` | adresse du serveur |
+| `APP_URL` | URL publique de l'application (ex. `http://1.2.3.4`) |
+
+**Secrets** :
+
+| Secret | Contenu |
+|---|---|
+| `SSH_PRIVATE_KEY` | clé privée de l'utilisateur `deploy` |
+| `SSH_KNOWN_HOSTS` | résultat de `ssh-keyscan <MASTER_HOST>` |
+| `ENV_FILE_CONTENT` | contenu du fichier `.env` de l'application (DATABASE_URL, JWT_SECRET…) |
+
+Aucun identifiant n'est dans le dépôt : le `.env` est écrit sur le serveur
+(`~/ohrapif.env`, droits 600) au moment du déploiement.
+
+### Publier une version
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-Chaque route est définie par les propriétés suivantes :
+### Retour arrière
 
-* `method` : la méthode HTTP utilisée (`GET`, `POST`, `PATCH`, `PUT` ou `DELETE`).
-* `path` : le chemin de la route. Le paramètre `:id` permet de récupérer un identifiant dans l'URL.
-* `name` : le nom unique de la route.
-* `action` : la méthode du contrôleur exécutée lorsque la route est appelée.
-* `file` : le nom du fichier du contrôleur associé à la route.
+- **Automatique** : si l'application ne répond pas sur `/health` après le
+  déploiement, le serveur remet la version précédente et le workflow échoue.
+- **Manuel** : Actions > **Rollback** > Run workflow > saisir le tag (ex. `v0.9.0`).
 
+### Application déployée
 
-## Database
-
-### Current state
-The test for database aren't finished, the connection to the database can still be tested, but return type are a mess
-
-### Environement
-To run a test with env var, you have to :
-1. Create an `.env` based on the `.env.example` one
-2. Fill it with your environement variables
-3. Run `tsx` with the flag `--env-file=` pointing on your .env file (e.g: `npx tsx --env-file=.env src/server.ts`)
+Adresse : _à compléter_ — route de santé : `/health`.
