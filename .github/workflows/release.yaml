@@ -25,13 +25,13 @@ jobs:
       - name: Nom de l'image (en minuscules)
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${VERSION}" >> "$GITHUB_ENV"
 
-      - uses: docker/login-action@v7
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/build-push-action@v7
+      - uses: docker/build-push-action@v4
         with:
           context: .
           target: production
