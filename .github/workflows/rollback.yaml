@@ -1,6 +1,6 @@
 name: Rollback
 
-# Retour arrière manuel : Actions > Rollback > Run workflows > saisir le tag (ex. v1.0.0)
+# Retour arrière manuel : Actions > Rollback > Run workflow > saisir le tag (ex. v1.0.0)
 on:
   workflow_dispatch:
     inputs:
@@ -19,22 +19,39 @@ jobs:
     env:
       VERSION: ${{ inputs.tag }}
       HOST: ${{ vars.MASTER_HOST }}
+      APP_URL: ${{ vars.APP_URL }}
+      ACTOR: ${{ github.actor }}
     steps:
       - uses: actions/checkout@v7
 
+      - name: Vérifier la configuration
+        run: |
+          : "${HOST:?La variable MASTER_HOST est vide ou absente (Variables ou Environment production)}"
+          : "${VERSION:?Le tag est vide}"
+          : "${APP_URL:?La variable APP_URL est vide ou absente}"
+
       - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
-          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519
+          chmod 644 ~/.ssh/known_hosts
 
       - name: Redéployer la version demandée
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${VERSION}"
-          echo "${{ secrets.GITHUB_TOKEN }}" | ssh deploy@$HOST \
-            "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
-          ssh deploy@$HOST bash -s -- "$IMAGE" < scripts/remote-deploy.sh
+          echo "Rollback vers $IMAGE sur $HOST"
+
+          printf '%s' "$GH_TOKEN" | ssh deploy@"$HOST" \
+            "docker login ghcr.io -u '$ACTOR' --password-stdin"
+
+          ssh deploy@"$HOST" bash -s -- "$IMAGE" < scripts/remote-deploy.sh
 
       - name: Vérifier que l'application est accessible
-        run: curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "${{ vars.APP_URL }}/health"
+        run: curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$APP_URL/health"
