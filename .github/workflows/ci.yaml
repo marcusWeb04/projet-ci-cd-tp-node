@@ -9,7 +9,7 @@ on:
 jobs:
   test:
     name: Typecheck, build et tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26
     steps:
       - uses: actions/checkout@v7
 
