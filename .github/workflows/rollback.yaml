@@ -12,6 +12,7 @@ on:
 jobs:
   rollback:
     runs-on: ubuntu-latest
+    environment: production
     permissions:
       contents: read
       packages: read
